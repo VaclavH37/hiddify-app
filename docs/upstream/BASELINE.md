@@ -236,8 +236,10 @@ while the bug was live.
 |---|---|
 | Flutter | 3.41.9 stable · revision `00b0c91f06` |
 | Dart | 3.11.5 stable |
-| Go (WSL Ubuntu-24.04) | **1.25.6** — matches the `go 1.25.6` directive in `hiddify-core/go.mod` exactly |
+| Go (WSL Ubuntu-24.04) | **1.25.14** — matches the `go 1.25.14` directive in `hiddify-core/go.mod` exactly |
 
 `go.mod` pins a full patch version with **no `toolchain` directive**, so an older
-1.25.x refuses to build rather than auto-upgrading. **Go 1.26 must not be used** —
-it produces `.so` files that SIGABRT in Go runtime init.
+Go refuses to build rather than auto-upgrading. 1.25.14 (2026-08-19) is the last
+Go 1.25 release; it replaced 1.25.6 for 1.6.7, which picked up the security fixes
+of 1.25.7 to 1.25.13. **Go 1.26 must not be used** — it produces `.so` files that
+SIGABRT in Go runtime init.

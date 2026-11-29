@@ -1361,6 +1361,46 @@ void main() {
     });
   });
 
+  group('one Go, pinned', () {
+    // The core in 1.6.6 was built with go1.25.6, eight releases and a string of
+    // security fixes behind the last Go 1.25, 1.25.14. go.mod's `go` line is the
+    // pin: every build machine sets GOTOOLCHAIN=local, so an older Go refuses
+    // the module. CI and the recorded baseline must say the same version.
+    // Skipped where the core submodule is not checked out (CI's Dart job).
+    final goModFile = File('hiddify-core/go.mod');
+    final skip = goModFile.existsSync() ? false : 'hiddify-core is not checked out';
+    String? pinned() => RegExp(
+      r'^go (\S+)$',
+      multiLine: true,
+    ).firstMatch(goModFile.readAsStringSync().replaceAll('\r\n', '\n'))?.group(1);
+
+    test('go.mod pins a full Go 1.25 patch version', () {
+      expect(
+        pinned(),
+        matches(RegExp(r'^1\.25\.\d+$')),
+        reason: 'Go 1.26 SIGABRTs the Android .so; a minor move is the engine move',
+      );
+    }, skip: skip);
+
+    test('rayn-checks.yml tests the core with it', () {
+      final yaml = File('.github/workflows/rayn-checks.yml').readAsStringSync();
+      expect(RegExp("GO_VERSION: '([^']*)'").firstMatch(yaml)?.group(1), pinned());
+    }, skip: skip);
+
+    test('BASELINE.md records it', () {
+      final baseline = File('docs/upstream/BASELINE.md').readAsStringSync();
+      expect(baseline, contains('| Go (WSL Ubuntu-24.04) | **${pinned()}**'));
+    }, skip: skip);
+
+    test("the core's own CI asks for exactly it", () {
+      // `^1.25.6` meant anything below 2.0 to setup-go: Go 1.27. Its legacy
+      // Windows 7 job asks for ~1.24 on purpose and is upstream's to keep.
+      final yaml = File('hiddify-core/.github/workflows/build.yml').readAsStringSync();
+      final asked = RegExp(r'go-version: (\S+)').allMatches(yaml).map((m) => m.group(1)!).toSet()..remove('~1.24.10');
+      expect(asked, {"'${pinned()}'"});
+    }, skip: skip);
+  });
+
   test('the portable ZIP is repacked as a real zip', () {
     // Git Bash's tar is GNU tar, which ignores -a for .zip and wrote an
     // uncompressed tar under the .zip name (upstream 8aaeb368).

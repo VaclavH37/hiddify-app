@@ -38,10 +38,11 @@ env:
   # SDK-sensitive, so a different Flutter here produces different numbers and the
   # comparison below turns into noise.
   FLUTTER_VERSION: '3.41.9'
-  # hiddify-core/go.mod pins `go 1.25.6` with no toolchain directive, so an older
-  # 1.25.x refuses to build. 1.26 must not be used: it produces .so files that
-  # SIGABRT in Go runtime init.
-  GO_VERSION: '1.25.6'
+  # hiddify-core/go.mod pins `go 1.25.14`, the last Go 1.25 release, with no
+  # toolchain directive, so an older Go refuses to build. 1.26 must not be used:
+  # it produces .so files that SIGABRT in Go runtime init. The design tests keep
+  # this, go.mod and BASELINE.md in step ("one Go, pinned").
+  GO_VERSION: '1.25.14'
   GO_TAGS: with_gvisor,with_quic,with_wireguard,with_utls,with_clash_api,with_grpc,with_awg,tfogo_checklinkname0,with_conntrack
   # Required from hiddify-sing-box 170d8315 onward: libbox/internal/oomprofile
   # go:linknames into runtime/pprof, which the linker rejects by default. Harmless
