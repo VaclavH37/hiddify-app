@@ -65,6 +65,12 @@ jobs:
           channel: stable
           cache: true
 
+      # The Dart we write stays formatted (generated code is excluded; the list
+      # is in the Makefile). Before codegen: it reads only tracked files. A
+      # failure lists the files; `make format` fixes them.
+      - name: Format
+        run: make format-check
+
       # Generated code is not tracked (.gitignore covers **/*.g.dart,
       # **/*.freezed.dart, …), so nothing compiles until codegen has run.
       # common-prepare is `get gen translate` and is safe -- unlike the *-prepare

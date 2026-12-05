@@ -188,6 +188,23 @@ gen:
 translate:
 	dart run slang
 
+# `make format` formats the Dart we write; `make format-check` (CI) fails if
+# any of it is not formatted. Generated code is left out, since regenerating it
+# would undo the formatting: protoc (lib/hiddifycore/generated), ffigen
+# (lib/gen), drift's migration steps and schema tests, build_runner's parts,
+# and the rayn:// key tables tool/gen_rayn_link_key.dart writes, which in a
+# release working copy hold the production key. Page width is
+# analysis_options.yaml's. Batched with xargs -s because on Windows `dart` is
+# dart.bat, and cmd.exe refuses a command line over 8191 characters.
+DART_FORMAT_EXCLUDE='^lib/hiddifycore/generated/|^lib/gen/|^test/drift/db/generated/|^lib/utils/rayn_link_key_data\.dart$$|\.steps\.dart$$|\.g\.dart$$|\.freezed\.dart$$|\.mapper\.dart$$'
+
+.PHONY: format format-check
+format:
+	git ls-files '*.dart' | grep -v -E $(DART_FORMAT_EXCLUDE) | xargs -s 7000 dart format
+
+format-check:
+	git ls-files '*.dart' | grep -v -E $(DART_FORMAT_EXCLUDE) | xargs -s 7000 dart format --output=none --set-exit-if-changed
+
 # Regenerates lib/utils/rayn_link_key_data.dart — the masked material the
 # rayn://import/ AES-256-GCM key is reconstructed from. Reads RAYN_LINK_SECRET
 # from the ENVIRONMENT (never argv, which CI runners echo) and hard-fails when
