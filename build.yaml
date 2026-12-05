@@ -18,7 +18,15 @@ targets:
       json_serializable:
         options:
           explicit_to_json: true
+      # Scoped to the database and its two DAOs, the only files with drift
+      # annotations. Unscoped, drift analysed all ~480 libraries and warned
+      # 26 times that the generated gRPC files are Dart 2.12. A new table or
+      # @DriftAccessor file goes here; the design tests check every one is.
       drift_dev:
+        generate_for:
+          - lib/core/db/db.dart
+          - lib/features/notifications/data/notification_data_source.dart
+          - lib/features/profile/data/profile_data_source.dart
         options:
           databases:
             db: "lib/core/db/db.dart"

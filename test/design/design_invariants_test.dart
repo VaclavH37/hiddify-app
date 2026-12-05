@@ -1393,6 +1393,48 @@ void main() {
     });
   });
 
+  group('the scoped code generators see every file that needs them', () {
+    // build.yaml limits drift and dart_mappable to the files that use them.
+    // Unscoped, drift analysed every library and warned 26 times, and
+    // dart_mappable crashed on analyzer 7.6.0. A new file that uses either has
+    // to be added there, or its part file is never generated.
+    final buildYaml = File('build.yaml').readAsStringSync().replaceAll('\r\n', '\n');
+
+    /// The generate_for paths of [builder] in build.yaml.
+    List<String> scopedTo(String builder) {
+      final lines = buildYaml.split('\n');
+      final start = lines.indexOf('      $builder:');
+      expect(start, isNonNegative, reason: '$builder is not configured in build.yaml');
+      final block = <String>[];
+      for (final line in lines.skip(start + 1)) {
+        if (line.trim().isNotEmpty && !line.startsWith('        ') && !line.trimLeft().startsWith('#')) break;
+        block.add(line);
+      }
+      return [
+        for (final line in block)
+          if (RegExp(r'^          - (\S+)$').firstMatch(line) case final m?) m.group(1)!,
+      ];
+    }
+
+    List<String> filesUsing(RegExp annotation) => [
+      for (final file in _dartFilesUnder('lib'))
+        if (!file.path.endsWith('.g.dart') && annotation.hasMatch(file.readAsStringSync()))
+          file.path.replaceAll(r'\', '/'),
+    ];
+
+    test('drift_dev covers every @DriftDatabase and @DriftAccessor', () {
+      final users = filesUsing(RegExp(r'@Drift(Database|Accessor)\('));
+      expect(users, isNotEmpty);
+      expect(scopedTo('drift_dev'), containsAll(users));
+    });
+
+    test('dart_mappable_builder covers every @MappableClass and @MappableEnum', () {
+      final users = filesUsing(RegExp(r'@Mappable(Class|Enum)\('));
+      expect(users, isNotEmpty);
+      expect(scopedTo('dart_mappable_builder'), containsAll(users));
+    });
+  });
+
   group('one Go, pinned', () {
     // The core in 1.6.6 was built with go1.25.6, eight releases and a string of
     // security fixes behind the last Go 1.25, 1.25.14. go.mod's `go` line is the
