@@ -30,6 +30,7 @@ abstract interface class ProfileRepository {
     ProfilesSort sort = ProfilesSort.lastUpdate,
     SortMode sortMode = SortMode.ascending,
   });
+
   /// [signal] and [counters] ride along as reachability telemetry. Neither
   /// changes what the middleware serves; the refresh is otherwise identical.
   ///
@@ -211,27 +212,14 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
         final id = profEntity?.id ?? const Uuid().v4();
         if (profEntity != null && profEntity is RemoteProfileEntity) {
           // Update
-          final remote = userOverride != null
-              ? profEntity.copyWith(userOverride: userOverride)
-              : profEntity;
+          final remote = userOverride != null ? profEntity.copyWith(userOverride: userOverride) : profEntity;
           return _profileParser
-              .updateRemote(
-                rp: remote,
-                cancelToken: cancelToken,
-                signal: signal,
-                counters: counters,
-              )
+              .updateRemote(rp: remote, cancelToken: cancelToken, signal: signal, counters: counters)
               .flatMap((parsed) => _sealAndPersist(id: id, parsed: parsed, isUpdate: true));
         }
         // Add
         return _profileParser
-            .addRemote(
-              id: id,
-              url: url,
-              userOverride: userOverride,
-              sourceToken: sourceToken,
-              cancelToken: cancelToken,
-            )
+            .addRemote(id: id, url: url, userOverride: userOverride, sourceToken: sourceToken, cancelToken: cancelToken)
             .flatMap((parsed) => _sealAndPersist(id: id, parsed: parsed, isUpdate: false));
       });
 
@@ -268,20 +256,21 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   }
 
   @override
-  TaskEither<ProfileFailure, Unit> offlineUpdate(ProfileEntity profile, String nContent) => TaskEither.tryCatch(
-    () async => await _profileDataSource.getById(profile.id).then((profEntry) => profEntry?.toEntity()),
-    ProfileFailure.unexpected,
-  ).flatMap((oProfile) {
-    if (oProfile == null || oProfile.runtimeType != profile.runtimeType) throw const ProfileFailure.notFound();
-    if (profile.userOverride == null) loggy.warning('Updaing profile content with "userOverride" == null');
-    final id = oProfile.id;
-    return TaskEither.fromEither(
-      _profileParser.offlineUpdate(
-        profile: oProfile.copyWith(userOverride: profile.userOverride),
-        content: nContent,
-      ),
-    ).flatMap((parsed) => _sealAndPersist(id: id, parsed: parsed, isUpdate: true));
-  });
+  TaskEither<ProfileFailure, Unit> offlineUpdate(ProfileEntity profile, String nContent) =>
+      TaskEither.tryCatch(
+        () async => await _profileDataSource.getById(profile.id).then((profEntry) => profEntry?.toEntity()),
+        ProfileFailure.unexpected,
+      ).flatMap((oProfile) {
+        if (oProfile == null || oProfile.runtimeType != profile.runtimeType) throw const ProfileFailure.notFound();
+        if (profile.userOverride == null) loggy.warning('Updaing profile content with "userOverride" == null');
+        final id = oProfile.id;
+        return TaskEither.fromEither(
+          _profileParser.offlineUpdate(
+            profile: oProfile.copyWith(userOverride: profile.userOverride),
+            content: nContent,
+          ),
+        ).flatMap((parsed) => _sealAndPersist(id: id, parsed: parsed, isUpdate: true));
+      });
 
   /// Normalises the subscription body through the core, seals the result to
   /// `configs/<id>.enc`, then writes the Drift row.
@@ -322,9 +311,8 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                 .flatMap((_) => _singbox.validateConfig(content).mapLeft(ProfileFailure.invalidConfig)),
           );
 
-  ProfileFailure _mapCipherFailure(Object err, StackTrace st) => err is ConfigCipherException
-      ? const ProfileFailure.configUnreadable()
-      : ProfileFailure.unexpected(err, st);
+  ProfileFailure _mapCipherFailure(Object err, StackTrace st) =>
+      err is ConfigCipherException ? const ProfileFailure.configUnreadable() : ProfileFailure.unexpected(err, st);
 
   /// Removes every on-disk trace of a profile's config: the sealed file and any
   /// plaintext an older install left behind.
@@ -396,56 +384,56 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   /// good standby config.
   TaskEither<ProfileFailure, String> _rejectIfSameHubAsPrimary(String profileId, String standbyJson) =>
       TaskEither(() async {
-    final standby = hubDigest(standbyJson);
-    if (standby == null) return right(standbyJson);
-    final primaryJson = (await readConfig(profileId).run()).toNullable();
-    if (primaryJson == null) return right(standbyJson);
-    if (standby != hubDigest(primaryJson)) return right(standbyJson);
-    loggy.error('standby fetch returned the same hub as the primary config; refusing to cache it');
-    return left(const ProfileFailure.invalidConfig('the standby projection dials the primary hub'));
-  });
+        final standby = hubDigest(standbyJson);
+        if (standby == null) return right(standbyJson);
+        final primaryJson = (await readConfig(profileId).run()).toNullable();
+        if (primaryJson == null) return right(standbyJson);
+        if (standby != hubDigest(primaryJson)) return right(standbyJson);
+        loggy.error('standby fetch returned the same hub as the primary config; refusing to cache it');
+        return left(const ProfileFailure.invalidConfig('the standby projection dials the primary hub'));
+      });
 
   @override
   TaskEither<ProfileFailure, String> readConfig(String id, {ConfigSlot slot = ConfigSlot.primary}) =>
       TaskEither(() async {
-    // The file name and the AAD are the same string BY CONSTRUCTION. Deriving
-    // them separately is what would let a standby blob be sealed under an id
-    // the Kotlin and Swift readers cannot reproduce from the file name.
-    final storageId = configSlotStorageId(id, slot);
-    final file = _profilePathResolver.encFile(storageId);
-    if (!await file.exists()) {
-      loggy.warning('no stored config for [$storageId]');
-      return left(const ProfileFailure.configUnreadable());
-    }
-    final result = await _configCipher.decrypt(profileId: storageId, blob: await file.readAsBytes());
-    switch (result) {
-      case ConfigDecryptOk(:final json):
-        return right(json);
-      case ConfigDecryptFailed(:final reason):
-        // Report by reason — never by value; the plaintext is the user's node
-        // list.
-        //
-        // Only discard the ciphertext when the blob itself is proven bad.
-        // `keyUnavailable` means we could not read the KEY, which says nothing
-        // about the config: a transient keystore failure (a DPAPI blip, the
-        // Android Keystore not ready when `:bg` starts before the app has run,
-        // an iOS keychain still locked before first unlock) would otherwise
-        // destroy a perfectly good config and force a re-fetch the user cannot
-        // perform offline — defeating the reason we keep an encrypted copy on
-        // disk rather than going memory-only.
-        final blobIsBad = reason != ConfigCipherRejection.keyUnavailable;
-        loggy.error(
-          'stored config for [$storageId] could not be opened (${reason.name})'
-          '${blobIsBad ? "; discarding" : "; keeping it, the key was unreadable"}',
-        );
-        if (blobIsBad) {
-          try {
-            await file.delete();
-          } catch (_) {}
+        // The file name and the AAD are the same string BY CONSTRUCTION. Deriving
+        // them separately is what would let a standby blob be sealed under an id
+        // the Kotlin and Swift readers cannot reproduce from the file name.
+        final storageId = configSlotStorageId(id, slot);
+        final file = _profilePathResolver.encFile(storageId);
+        if (!await file.exists()) {
+          loggy.warning('no stored config for [$storageId]');
+          return left(const ProfileFailure.configUnreadable());
         }
-        return left(const ProfileFailure.configUnreadable());
-    }
-  });
+        final result = await _configCipher.decrypt(profileId: storageId, blob: await file.readAsBytes());
+        switch (result) {
+          case ConfigDecryptOk(:final json):
+            return right(json);
+          case ConfigDecryptFailed(:final reason):
+            // Report by reason — never by value; the plaintext is the user's node
+            // list.
+            //
+            // Only discard the ciphertext when the blob itself is proven bad.
+            // `keyUnavailable` means we could not read the KEY, which says nothing
+            // about the config: a transient keystore failure (a DPAPI blip, the
+            // Android Keystore not ready when `:bg` starts before the app has run,
+            // an iOS keychain still locked before first unlock) would otherwise
+            // destroy a perfectly good config and force a re-fetch the user cannot
+            // perform offline — defeating the reason we keep an encrypted copy on
+            // disk rather than going memory-only.
+            final blobIsBad = reason != ConfigCipherRejection.keyUnavailable;
+            loggy.error(
+              'stored config for [$storageId] could not be opened (${reason.name})'
+              '${blobIsBad ? "; discarding" : "; keeping it, the key was unreadable"}',
+            );
+            if (blobIsBad) {
+              try {
+                await file.delete();
+              } catch (_) {}
+            }
+            return left(const ProfileFailure.configUnreadable());
+        }
+      });
 
   @override
   TaskEither<ProfileFailure, String> generateConfig(String id) =>

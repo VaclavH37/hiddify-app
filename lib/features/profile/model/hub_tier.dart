@@ -55,7 +55,6 @@ String? subscriptionHeader(ProfileEntity? profile, String key) {
   return (value == null || value.isEmpty) ? null : value;
 }
 
-
 /// Minimum time before returning to the PRIMARY hub after a tier reconnect.
 ///
 /// Asymmetric, and that is the whole point — see [shouldReconnectForTier]. A

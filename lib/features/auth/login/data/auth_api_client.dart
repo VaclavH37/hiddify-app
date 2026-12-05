@@ -68,11 +68,7 @@ class AuthApiClient with InfraLogger {
   /// every gated request and never cache. On `403 "challenge verification
   /// failed"` we discard and retry the whole flow exactly once with a brand-new
   /// challenge (it may have expired or the difficulty changed).
-  Future<Map<String, dynamic>> gatedPost(
-    String path,
-    Map<String, dynamic> body, {
-    String? bearer,
-  }) async {
+  Future<Map<String, dynamic>> gatedPost(String path, Map<String, dynamic> body, {String? bearer}) async {
     try {
       return await _gatedPostOnce(path, body, bearer: bearer);
     } on AuthApiException catch (e) {
@@ -84,18 +80,10 @@ class AuthApiClient with InfraLogger {
     }
   }
 
-  Future<Map<String, dynamic>> _gatedPostOnce(
-    String path,
-    Map<String, dynamic> body, {
-    String? bearer,
-  }) async {
+  Future<Map<String, dynamic>> _gatedPostOnce(String path, Map<String, dynamic> body, {String? bearer}) async {
     final challenge = await post('/api/public/pow/challenge', const {});
     final nonce = await solvePow(challenge['challenge'] as String, challenge['difficulty'] as int);
-    return post(path, {
-      ...body,
-      'pow_challenge': challenge['challenge'],
-      'pow_nonce': nonce,
-    }, bearer: bearer);
+    return post(path, {...body, 'pow_challenge': challenge['challenge'], 'pow_nonce': nonce}, bearer: bearer);
   }
 
   Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body, {String? bearer}) =>
@@ -104,8 +92,7 @@ class AuthApiClient with InfraLogger {
   Future<Map<String, dynamic>> get(String path, {String? bearer}) =>
       _request(() => _dio.get<dynamic>(path, options: _options(bearer)), path);
 
-  Options _options(String? bearer) =>
-      Options(headers: {if (bearer != null) "Authorization": "Bearer $bearer"});
+  Options _options(String? bearer) => Options(headers: {if (bearer != null) "Authorization": "Bearer $bearer"});
 
   Future<Map<String, dynamic>> _request(Future<Response<dynamic>> Function() send, String path) async {
     final Response<dynamic> resp;

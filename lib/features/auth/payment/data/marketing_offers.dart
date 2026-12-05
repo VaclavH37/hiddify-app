@@ -37,34 +37,34 @@ bool isMarketingOffer(RaynOffer offer) => offer.offerToken.startsWith(marketingO
 /// amount `perMonthEquivalent` divides — because that is the shape the store
 /// APIs return. `marketing_offers_test.dart` ties the two together.
 List<RaynOffer> marketingOffers() => [
-      RaynOffer(
-        basePlanId: "monthly",
-        offerToken: "${marketingOfferTokenPrefix}monthly",
-        formattedPrice: r"$19.99",
-        priceAmountMicros: marketingPriceMonthlyMicros,
-        priceCurrencyCode: "USD",
-        billingPeriodIso: "P1M",
-        isTrial: false,
-      ),
-      RaynOffer(
-        basePlanId: "quarter",
-        offerToken: "${marketingOfferTokenPrefix}quarter",
-        formattedPrice: r"$47.99",
-        priceAmountMicros: marketingPriceQuarterMicros,
-        priceCurrencyCode: "USD",
-        billingPeriodIso: "P3M",
-        isTrial: false,
-      ),
-      RaynOffer(
-        basePlanId: "annual",
-        offerToken: "${marketingOfferTokenPrefix}annual",
-        formattedPrice: r"$179.99",
-        priceAmountMicros: marketingPriceAnnualMicros,
-        priceCurrencyCode: "USD",
-        billingPeriodIso: "P1Y",
-        isTrial: false,
-      ),
-    ];
+  RaynOffer(
+    basePlanId: "monthly",
+    offerToken: "${marketingOfferTokenPrefix}monthly",
+    formattedPrice: r"$19.99",
+    priceAmountMicros: marketingPriceMonthlyMicros,
+    priceCurrencyCode: "USD",
+    billingPeriodIso: "P1M",
+    isTrial: false,
+  ),
+  RaynOffer(
+    basePlanId: "quarter",
+    offerToken: "${marketingOfferTokenPrefix}quarter",
+    formattedPrice: r"$47.99",
+    priceAmountMicros: marketingPriceQuarterMicros,
+    priceCurrencyCode: "USD",
+    billingPeriodIso: "P3M",
+    isTrial: false,
+  ),
+  RaynOffer(
+    basePlanId: "annual",
+    offerToken: "${marketingOfferTokenPrefix}annual",
+    formattedPrice: r"$179.99",
+    priceAmountMicros: marketingPriceAnnualMicros,
+    priceCurrencyCode: "USD",
+    billingPeriodIso: "P1Y",
+    isTrial: false,
+  ),
+];
 
 /// Completes the paywall with whatever the store did not return.
 ///

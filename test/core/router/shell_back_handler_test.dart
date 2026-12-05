@@ -11,7 +11,10 @@ GoRouter _router() => GoRouter(
   initialLocation: '/home',
   routes: [
     StatefulShellRoute.indexedStack(
-      builder: (_, _, shell) => ShellBackHandler(navigationShell: shell, child: Scaffold(body: shell)),
+      builder: (_, _, shell) => ShellBackHandler(
+        navigationShell: shell,
+        child: Scaffold(body: shell),
+      ),
       branches: [
         StatefulShellBranch(
           routes: [GoRoute(name: 'home', path: '/home', builder: (_, _) => const Text('home'))],

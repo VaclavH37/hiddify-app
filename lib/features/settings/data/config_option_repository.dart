@@ -69,9 +69,7 @@ abstract class ConfigOptions {
   /// the periodic test bursts across installs; holding it stable within a session
   /// avoids churning the core config. The core applies this as a *fixed* interval,
   /// so true per-cycle jitter would require a core-side change — out of scope here.
-  static final urlTestInterval = Provider<Duration>(
-    (ref) => Duration(minutes: 20 + Random().nextInt(21)),
-  );
+  static final urlTestInterval = Provider<Duration>((ref) => Duration(minutes: 20 + Random().nextInt(21)));
 
   static const _kClashApiPort = 16756;
 
@@ -126,7 +124,6 @@ abstract class ConfigOptions {
     noiseSize: OptionalRange(min: 10, max: 30),
     noiseDelay: OptionalRange(min: 10, max: 30),
   );
-
 
   /// preferences to exclude from share and export
   static final privatePreferencesKeys = <String>{};

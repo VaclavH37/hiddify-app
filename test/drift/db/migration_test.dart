@@ -166,7 +166,9 @@ void main() {
           isEmpty,
         );
         expect(
-          oldColumns.where((row) => row.data['name'] == 'fallback_source_token'),
+          oldColumns.where(
+            (row) => row.data['name'] == 'fallback_source_token',
+          ),
           isEmpty,
         );
         await oldDb.close();
@@ -184,7 +186,9 @@ void main() {
           hasLength(1),
         );
         expect(
-          newColumns.where((row) => row.data['name'] == 'fallback_source_token'),
+          newColumns.where(
+            (row) => row.data['name'] == 'fallback_source_token',
+          ),
           hasLength(1),
         );
         await newDb.close();
@@ -217,7 +221,9 @@ void main() {
           hasLength(1),
         );
         expect(
-          newColumns.where((row) => row.data['name'] == 'fallback_source_token'),
+          newColumns.where(
+            (row) => row.data['name'] == 'fallback_source_token',
+          ),
           hasLength(1),
         );
         await newDb.close();
@@ -279,69 +285,77 @@ void main() {
       },
     );
 
-    test('migration from v10 to v11 deletes quota notifications and keeps the rest', () async {
-      // The one step whose whole job is data, so the structural loop above
-      // cannot see it. `kind` is a textEnum resolved by name, so a surviving
-      // `quota80` row would throw when the inbox is read — not degrade.
-      final schema = await verifier.schemaAt(10);
-      addTearDown(() => schema.rawDatabase.dispose());
+    test(
+      'migration from v10 to v11 deletes quota notifications and keeps the rest',
+      () async {
+        // The one step whose whole job is data, so the structural loop above
+        // cannot see it. `kind` is a textEnum resolved by name, so a surviving
+        // `quota80` row would throw when the inbox is read — not degrade.
+        final schema = await verifier.schemaAt(10);
+        addTearDown(() => schema.rawDatabase.dispose());
 
-      final oldDb = v10.DatabaseAtV10(schema.newConnection());
-      for (final (id, kind) in [
-        ('a', 'quota80'),
-        ('b', 'quota90'),
-        ('c', 'quota100'),
-        ('d', 'expiryReminder'),
-        ('e', 'subscriptionExpired'),
-      ]) {
-        await oldDb.customStatement(
-          'INSERT INTO app_notifications (id, kind, created_at, seen, dismissed) '
-          "VALUES ('$id', '$kind', 0, 0, 0)",
+        final oldDb = v10.DatabaseAtV10(schema.newConnection());
+        for (final (id, kind) in [
+          ('a', 'quota80'),
+          ('b', 'quota90'),
+          ('c', 'quota100'),
+          ('d', 'expiryReminder'),
+          ('e', 'subscriptionExpired'),
+        ]) {
+          await oldDb.customStatement(
+            'INSERT INTO app_notifications (id, kind, created_at, seen, dismissed) '
+            "VALUES ('$id', '$kind', 0, 0, 0)",
+          );
+        }
+        await oldDb.close();
+
+        final migratedDb = Db(schema.newConnection());
+        await verifier.migrateAndValidate(migratedDb, 11);
+        await migratedDb.close();
+
+        final newDb = v11.DatabaseAtV11(schema.newConnection());
+        final rows = await newDb
+            .customSelect('SELECT kind FROM app_notifications ORDER BY id')
+            .get();
+        expect(
+          rows.map((r) => r.data['kind']),
+          ['expiryReminder', 'subscriptionExpired'],
+          reason: 'the three quota kinds must be gone and nothing else touched',
         );
-      }
-      await oldDb.close();
+        await newDb.close();
+      },
+    );
 
-      final migratedDb = Db(schema.newConnection());
-      await verifier.migrateAndValidate(migratedDb, 11);
-      await migratedDb.close();
+    test(
+      'migration from v9 to v10 creates the app_notifications table',
+      () async {
+        final schema = await verifier.schemaAt(9);
+        addTearDown(() => schema.rawDatabase.dispose());
 
-      final newDb = v11.DatabaseAtV11(schema.newConnection());
-      final rows = await newDb.customSelect('SELECT kind FROM app_notifications ORDER BY id').get();
-      expect(
-        rows.map((r) => r.data['kind']),
-        ['expiryReminder', 'subscriptionExpired'],
-        reason: 'the three quota kinds must be gone and nothing else touched',
-      );
-      await newDb.close();
-    });
+        final oldDb = v9.DatabaseAtV9(schema.newConnection());
+        final oldTables = await oldDb
+            .customSelect("SELECT name FROM sqlite_master WHERE type='table';")
+            .get();
+        expect(
+          oldTables.where((row) => row.data['name'] == 'app_notifications'),
+          isEmpty,
+        );
+        await oldDb.close();
 
-    test('migration from v9 to v10 creates the app_notifications table', () async {
-      final schema = await verifier.schemaAt(9);
-      addTearDown(() => schema.rawDatabase.dispose());
+        final migratedDb = Db(schema.newConnection());
+        await verifier.migrateAndValidate(migratedDb, 10);
+        await migratedDb.close();
 
-      final oldDb = v9.DatabaseAtV9(schema.newConnection());
-      final oldTables = await oldDb
-          .customSelect("SELECT name FROM sqlite_master WHERE type='table';")
-          .get();
-      expect(
-        oldTables.where((row) => row.data['name'] == 'app_notifications'),
-        isEmpty,
-      );
-      await oldDb.close();
-
-      final migratedDb = Db(schema.newConnection());
-      await verifier.migrateAndValidate(migratedDb, 10);
-      await migratedDb.close();
-
-      final newDb = v10.DatabaseAtV10(schema.newConnection());
-      final newTables = await newDb
-          .customSelect("SELECT name FROM sqlite_master WHERE type='table';")
-          .get();
-      expect(
-        newTables.where((row) => row.data['name'] == 'app_notifications'),
-        hasLength(1),
-      );
-      await newDb.close();
-    });
+        final newDb = v10.DatabaseAtV10(schema.newConnection());
+        final newTables = await newDb
+            .customSelect("SELECT name FROM sqlite_master WHERE type='table';")
+            .get();
+        expect(
+          newTables.where((row) => row.data['name'] == 'app_notifications'),
+          hasLength(1),
+        );
+        await newDb.close();
+      },
+    );
   });
 }

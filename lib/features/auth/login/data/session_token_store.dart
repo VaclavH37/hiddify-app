@@ -11,11 +11,8 @@ part 'session_token_store.g.dart';
 /// Play in-app purchase can be associated with the user's account. It MUST never
 /// be written to `shared_preferences`, Drift, files, or logs.
 @Riverpod(keepAlive: true)
-SessionTokenStore sessionTokenStore(Ref ref) => const SessionTokenStore(
-      FlutterSecureStorage(
-        aOptions: AndroidOptions(encryptedSharedPreferences: true),
-      ),
-    );
+SessionTokenStore sessionTokenStore(Ref ref) =>
+    const SessionTokenStore(FlutterSecureStorage(aOptions: AndroidOptions(encryptedSharedPreferences: true)));
 
 class SessionTokenStore {
   const SessionTokenStore(this._storage);

@@ -35,8 +35,7 @@ Uint8List _hex(String s) {
   return out;
 }
 
-ProfileConfigCipher _cipherWith(Uint8List? key) =>
-    ProfileConfigCipher(ConfigKeyStore()..debugSetKey(key));
+ProfileConfigCipher _cipherWith(Uint8List? key) => ProfileConfigCipher(ConfigKeyStore()..debugSetKey(key));
 
 /// Seals arbitrary bytes into the envelope, bypassing [ProfileConfigCipher.encrypt].
 /// Only needed to manufacture plaintexts our own writer can never produce.
@@ -45,12 +44,7 @@ Uint8List _sealRaw(Uint8List key, String profileId, Uint8List plaintext) {
   final cipher = GCMBlockCipher(AESEngine())
     ..init(
       true,
-      AEADParameters(
-        KeyParameter(key),
-        128,
-        Uint8List.fromList(nonce),
-        Uint8List.fromList(utf8.encode(profileId)),
-      ),
+      AEADParameters(KeyParameter(key), 128, Uint8List.fromList(nonce), Uint8List.fromList(utf8.encode(profileId))),
     );
   final ctAndTag = cipher.process(plaintext);
   return Uint8List.fromList([ProfileConfigCipher.configVersionV1, ...nonce, ...ctAndTag]);
@@ -63,10 +57,7 @@ void main() {
   group('conformance vector (§ cross-language)', () {
     test('decrypts the Go-generated blob to the exact plaintext', () async {
       final cipher = _cipherWith(_hex(_vectorKeyHex));
-      final result = await cipher.decrypt(
-        profileId: _vectorProfileId,
-        blob: _hex(_vectorBlobHex),
-      );
+      final result = await cipher.decrypt(profileId: _vectorProfileId, blob: _hex(_vectorBlobHex));
       expect(
         result,
         isA<ConfigDecryptOk>(),
@@ -83,10 +74,7 @@ void main() {
 
     test('the same blob under a different profile id fails the tag check', () async {
       final cipher = _cipherWith(_hex(_vectorKeyHex));
-      final result = await cipher.decrypt(
-        profileId: 'not-the-right-profile',
-        blob: _hex(_vectorBlobHex),
-      );
+      final result = await cipher.decrypt(profileId: 'not-the-right-profile', blob: _hex(_vectorBlobHex));
       expect(result, isA<ConfigDecryptFailed>());
       expect((result as ConfigDecryptFailed).reason, ConfigCipherRejection.authFailed);
     });
@@ -207,9 +195,7 @@ void main() {
     test('encrypt refuses to write anything without a key', () {
       expect(
         () => _cipherWith(null).encrypt(profileId: profileId, json: '{}'),
-        throwsA(
-          isA<ConfigCipherException>().having((e) => e.reason, 'reason', ConfigCipherRejection.keyUnavailable),
-        ),
+        throwsA(isA<ConfigCipherException>().having((e) => e.reason, 'reason', ConfigCipherRejection.keyUnavailable)),
       );
     });
 

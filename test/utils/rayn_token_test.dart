@@ -160,10 +160,7 @@ void main() {
 
     test('a different secret fails authentication', () {
       useTestSecret('some-other-secret');
-      expect(
-        (RaynTokenDecryptor.decrypt(_token(kVectorV1)) as RaynLinkInvalid).reason,
-        RaynLinkRejection.authFailed,
-      );
+      expect((RaynTokenDecryptor.decrypt(_token(kVectorV1)) as RaynLinkInvalid).reason, RaynLinkRejection.authFailed);
     });
 
     test('the injected key survives repeated decrypts', () {

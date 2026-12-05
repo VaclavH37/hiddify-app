@@ -55,8 +55,7 @@ class _MemSecureStorage implements FlutterSecureStorage {
     WebOptions? webOptions,
     MacOsOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      data[key];
+  }) async => data[key];
 
   @override
   Future<void> delete({

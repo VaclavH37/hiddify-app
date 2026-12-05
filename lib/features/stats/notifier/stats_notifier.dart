@@ -20,10 +20,7 @@ class StatsNotifier extends _$StatsNotifier with AppLogger {
     // from the background; the stats stream lives on the old one.
     ref.watch(coreRestartSignalProvider);
     if (serviceRunning) {
-      return ref
-          .read(statsRepositoryProvider)
-          .watchStats()
-          .map((event) => event.getOrElse((_) => SystemInfo.create()));
+      return ref.read(statsRepositoryProvider).watchStats().map((event) => event.getOrElse((_) => SystemInfo.create()));
     } else {
       return Stream.value(SystemInfo.create());
     }

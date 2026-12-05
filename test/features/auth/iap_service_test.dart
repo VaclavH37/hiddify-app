@@ -26,8 +26,7 @@ class _FakeStore extends SessionTokenStore {
 /// body, and records what it was asked to send so the per-store request shape
 /// can be asserted.
 class _FakeClient extends AuthApiClient {
-  _FakeClient({this.error, this.response = const {}})
-      : super(baseUrl: 'https://test.invalid', userAgent: 'test');
+  _FakeClient({this.error, this.response = const {}}) : super(baseUrl: 'https://test.invalid', userAgent: 'test');
 
   final AuthApiException? error;
   final Map<String, dynamic> response;
@@ -255,10 +254,7 @@ void main() {
     });
 
     test('transport failure → unreachable', () async {
-      final outcome = await _outcome(
-        responseCode: billingOk,
-        verifyError: AuthApiException.unreachable('no route'),
-      );
+      final outcome = await _outcome(responseCode: billingOk, verifyError: AuthApiException.unreachable('no route'));
       expect(outcome, IapPurchaseOutcome.unreachable);
     });
 

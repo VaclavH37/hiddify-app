@@ -178,8 +178,14 @@ void main() {
       expect(u.transient, isTrue);
       expect(u.retryAfter, const Duration(minutes: 15));
       expect(u.accountId, '74550193-125b-48ca-9715-f25bb4c8490f');
-      expect(unavailable('{"success":false,"error_code":4012,"code":"ACCOUNT_PENDING","retry_after":300}').transient, isTrue);
-      expect(unavailable('{"success":false,"error_code":4012,"code":"SOMETHING_NEW","retry_after":600}').transient, isTrue);
+      expect(
+        unavailable('{"success":false,"error_code":4012,"code":"ACCOUNT_PENDING","retry_after":300}').transient,
+        isTrue,
+      );
+      expect(
+        unavailable('{"success":false,"error_code":4012,"code":"SOMETHING_NEW","retry_after":600}').transient,
+        isTrue,
+      );
     });
 
     test('the legacy name still counts until every Worker sends retry_after; other codes never', () {
@@ -200,17 +206,28 @@ void main() {
         expect(u.retryAfter, isNull, reason: bad);
         expect(u.transient, isFalse, reason: bad);
       }
-      expect(unavailable('{"success":false,"error_code":4012,"code":"X","retry_after":86400}').retryAfter, const Duration(days: 1));
+      expect(
+        unavailable('{"success":false,"error_code":4012,"code":"X","retry_after":86400}').retryAfter,
+        const Duration(days: 1),
+      );
     });
   });
 
   group('account id', () {
     test('body first, header fallback, never required', () {
       const body = '{"success":false,"error_code":4011,"code":"ACCOUNT_EXPIRED","expires_at":1789376400';
-      expect(expired('$body,"account_id":"74550193-125b-48ca-9715-f25bb4c8490f"}').details.accountId, '74550193-125b-48ca-9715-f25bb4c8490f');
+      expect(
+        expired('$body,"account_id":"74550193-125b-48ca-9715-f25bb4c8490f"}').details.accountId,
+        '74550193-125b-48ca-9715-f25bb4c8490f',
+      );
       expect(expired('$body}', {'subscription-account-id': 'from-header'}).details.accountId, 'from-header');
       expect(expired('$body}').details.accountId, isNull);
-      expect(unavailable('{"success":false,"error_code":4012,"code":"ACCOUNT_SUSPENDED"}', {'subscription-account-id': 'h'}).accountId, 'h');
+      expect(
+        unavailable('{"success":false,"error_code":4012,"code":"ACCOUNT_SUSPENDED"}', {
+          'subscription-account-id': 'h',
+        }).accountId,
+        'h',
+      );
     });
 
     test('is not part of the printable form', () {
@@ -331,7 +348,9 @@ void main() {
       expect(e.details.endedAt, utc(1789041600));
       expect(e.details.renewUrl, Uri.parse('https://checkout.example.invalid/r/1'));
       expect(
-        expired('{"success":false,"error_code":4011,"renew_url":"http://checkout.example.invalid/r/1"}').details.renewUrl,
+        expired(
+          '{"success":false,"error_code":4011,"renew_url":"http://checkout.example.invalid/r/1"}',
+        ).details.renewUrl,
         isNull,
       );
     });

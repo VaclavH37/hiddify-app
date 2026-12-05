@@ -3,15 +3,15 @@ import 'package:hiddify/features/auth/payment/data/rayn_billing.g.dart';
 import 'package:hiddify/features/auth/payment/notifier/purchase_notifier.dart';
 
 RaynOffer _offer(String basePlanId, {String? offerId, bool isTrial = false, String token = ''}) => RaynOffer(
-      basePlanId: basePlanId,
-      offerId: offerId,
-      offerToken: token.isEmpty ? '$basePlanId-${offerId ?? 'base'}' : token,
-      formattedPrice: '\$0.00',
-      priceAmountMicros: 0,
-      priceCurrencyCode: 'USD',
-      billingPeriodIso: 'P1M',
-      isTrial: isTrial,
-    );
+  basePlanId: basePlanId,
+  offerId: offerId,
+  offerToken: token.isEmpty ? '$basePlanId-${offerId ?? 'base'}' : token,
+  formattedPrice: '\$0.00',
+  priceAmountMicros: 0,
+  priceCurrencyCode: 'USD',
+  billingPeriodIso: 'P1M',
+  isTrial: isTrial,
+);
 
 void main() {
   group('reduceStoreOffers', () {

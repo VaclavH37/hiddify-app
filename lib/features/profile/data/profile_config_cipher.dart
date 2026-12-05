@@ -122,10 +122,7 @@ class ProfileConfigCipher {
 
     // GCMBlockCipher is stateful — construct per call, never cache.
     final cipher = GCMBlockCipher(AESEngine())
-      ..init(
-        true,
-        AEADParameters(KeyParameter(key), _tagLen * 8, nonce, _aad(profileId)),
-      );
+      ..init(true, AEADParameters(KeyParameter(key), _tagLen * 8, nonce, _aad(profileId)));
     // PointyCastle emits ciphertext||tag concatenated, which is precisely our
     // layout — do NOT split the trailing tag off.
     final ctAndTag = cipher.process(Uint8List.fromList(utf8.encode(json)));
@@ -166,10 +163,7 @@ class ProfileConfigCipher {
     final Uint8List plain;
     try {
       final cipher = GCMBlockCipher(AESEngine())
-        ..init(
-          false,
-          AEADParameters(KeyParameter(key), _tagLen * 8, nonce, _aad(profileId)),
-        );
+        ..init(false, AEADParameters(KeyParameter(key), _tagLen * 8, nonce, _aad(profileId)));
       plain = cipher.process(ctAndTag);
     } catch (_) {
       // Tag check failed. `plain` is unassigned on this path, so no partial

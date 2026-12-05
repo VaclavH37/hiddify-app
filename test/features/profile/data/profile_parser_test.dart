@@ -192,10 +192,7 @@ void main() {
           r.map(
             remote: (rp) {
               expect(rp.subInfo, isNotNull);
-              expect(
-                rp.subInfo!.refillDate,
-                equals(DateTime.fromMillisecondsSinceEpoch(1782864600 * 1000)),
-              );
+              expect(rp.subInfo!.refillDate, equals(DateTime.fromMillisecondsSinceEpoch(1782864600 * 1000)));
             },
             local: (lp) {},
           );
@@ -364,10 +361,7 @@ void main() {
     test("Should keep subscription-hub-tier and subscription-hub-tier-until", () {
       final headers = ProfileParser.populateHeaders(
         content: '',
-        remoteHeaders: {
-          'subscription-hub-tier': 'standby',
-          'subscription-hub-tier-until': '1790000000',
-        },
+        remoteHeaders: {'subscription-hub-tier': 'standby', 'subscription-hub-tier-until': '1790000000'},
       );
       expect(headers.isRight(), true);
       headers.match((l) {}, (r) {

@@ -22,8 +22,7 @@ void main() {
     file.writeAsStringSync(contents);
   }
 
-  List<String> collectedNames() =>
-      DiagnosticsExporter(workingDir).collect().map((f) => p.basename(f.path)).toList();
+  List<String> collectedNames() => DiagnosticsExporter(workingDir).collect().map((f) => p.basename(f.path)).toList();
 
   group('DiagnosticsExporter', () {
     test('returns nothing when the working directory is empty', () {
@@ -94,7 +93,8 @@ void main() {
         expect(
           entry.endsWith('.log'),
           isTrue,
-          reason: '"$entry" is not a .log file — the exporter shares files to a '
+          reason:
+              '"$entry" is not a .log file — the exporter shares files to a '
               'destination the user chooses, so only logs belong in this list.',
         );
         expect(

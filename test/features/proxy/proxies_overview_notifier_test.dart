@@ -43,7 +43,10 @@ void main() {
     await tester.pump();
   }
 
-  OutboundGroup locations(String tag) => OutboundGroup(tag: 'select', items: [OutboundInfo(tag: tag)]);
+  OutboundGroup locations(String tag) => OutboundGroup(
+    tag: 'select',
+    items: [OutboundInfo(tag: tag)],
+  );
 
   AsyncValue<OutboundGroup?> state() => container.read(proxiesOverviewNotifierProvider);
 
@@ -163,7 +166,6 @@ class _FakeProxyRepository implements ProxyRepository {
 
   @override
   Stream<Either<ProxyFailure, List<OutboundGroup>>> watchActiveProxies() => throw UnimplementedError();
-
 
   @override
   TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag) => TaskEither(() async {

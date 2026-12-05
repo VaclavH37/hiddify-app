@@ -258,9 +258,7 @@ String _formatSubInfo(
   // Line 2 (when the backend sent a billing period): e.g. "Annual · Auto-renew"
   // — auto-renew for a renewing store plan, manual for anything else.
   if (billingPeriod != null) {
-    final renewType = renewing
-        ? t.components.subscriptionInfo.autoRenew
-        : t.components.subscriptionInfo.manualRenew;
+    final renewType = renewing ? t.components.subscriptionInfo.autoRenew : t.components.subscriptionInfo.manualRenew;
     lines.add('${billingPeriodLabel(t, billingPeriod) ?? billingPeriod} · $renewType');
   }
 

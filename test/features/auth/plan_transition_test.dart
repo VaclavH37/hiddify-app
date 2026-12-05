@@ -3,13 +3,7 @@ import 'package:hiddify/features/auth/payment/data/rayn_billing.g.dart';
 import 'package:hiddify/features/auth/payment/notifier/purchase_notifier.dart';
 import 'package:hiddify/features/auth/payment/widget/plan_card.dart';
 
-RaynOffer _offer(
-  String basePlanId, {
-  String? offerId,
-  bool isTrial = false,
-  String token = '',
-  String iso = 'P1M',
-}) =>
+RaynOffer _offer(String basePlanId, {String? offerId, bool isTrial = false, String token = '', String iso = 'P1M'}) =>
     RaynOffer(
       basePlanId: basePlanId,
       offerId: offerId,
@@ -34,9 +28,7 @@ void main() {
     });
 
     test('falls back to the trial when it is the only offer for a plan', () {
-      final result = reduceUpgradeOffers([
-        _offer('monthly', offerId: 'trial', isTrial: true, token: 'monthly-trial'),
-      ]);
+      final result = reduceUpgradeOffers([_offer('monthly', offerId: 'trial', isTrial: true, token: 'monthly-trial')]);
       expect(result.single.offerToken, 'monthly-trial');
     });
 

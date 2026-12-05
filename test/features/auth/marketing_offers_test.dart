@@ -6,14 +6,14 @@ import 'package:hiddify/features/auth/payment/notifier/purchase_notifier.dart';
 import 'package:hiddify/features/auth/payment/widget/plan_card.dart';
 
 RaynOffer _storeOffer(String basePlanId) => RaynOffer(
-      basePlanId: basePlanId,
-      offerToken: '$basePlanId-base',
-      formattedPrice: '\$0.00',
-      priceAmountMicros: 0,
-      priceCurrencyCode: 'USD',
-      billingPeriodIso: 'P1M',
-      isTrial: false,
-    );
+  basePlanId: basePlanId,
+  offerToken: '$basePlanId-base',
+  formattedPrice: '\$0.00',
+  priceAmountMicros: 0,
+  priceCurrencyCode: 'USD',
+  billingPeriodIso: 'P1M',
+  isTrial: false,
+);
 
 void main() {
   group('marketing screenshot offers', () {

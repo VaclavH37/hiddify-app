@@ -109,7 +109,8 @@ class DiagnosticsExporter {
       try {
         final bytes = file.readAsBytesSync();
         if (bytes.length > maxBytesPerFile) {
-          body = '[truncated: showing the last $maxBytesPerFile of ${bytes.length} bytes]\n'
+          body =
+              '[truncated: showing the last $maxBytesPerFile of ${bytes.length} bytes]\n'
               '${String.fromCharCodes(bytes.sublist(bytes.length - maxBytesPerFile))}';
         } else {
           body = String.fromCharCodes(bytes);

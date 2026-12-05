@@ -61,5 +61,4 @@ String solvePowEntry(List<dynamic> args) {
 
 /// Solve the challenge off the UI thread. A 20-bit solve is sub-second but
 /// variable, so it always runs in a background isolate via [compute].
-Future<String> solvePow(String challenge, int difficulty) =>
-    compute(solvePowEntry, <dynamic>[challenge, difficulty]);
+Future<String> solvePow(String challenge, int difficulty) => compute(solvePowEntry, <dynamic>[challenge, difficulty]);

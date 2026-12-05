@@ -97,37 +97,63 @@ void main() {
   // two the wrong way round sends a user who mistyped their password back to
   // the sign-in screen, which is what the first implementation did.
   test('401 INVALID_CREDENTIALS → invalidPassword, and stays on this screen', () async {
-    final c = containerWith(_FakeAuthApiClient(errors: {
-      '/api/public/account/delete':
-          const AuthApiException(status: 401, code: 'INVALID_CREDENTIALS', message: 'invalid credentials'),
-    }));
+    final c = containerWith(
+      _FakeAuthApiClient(
+        errors: {
+          '/api/public/account/delete': const AuthApiException(
+            status: 401,
+            code: 'INVALID_CREDENTIALS',
+            message: 'invalid credentials',
+          ),
+        },
+      ),
+    );
     await c.read(deleteAccountNotifierProvider.notifier).deleteAccount('wrong');
     expect(c.read(deleteAccountNotifierProvider).outcome, DeleteAccountOutcome.invalidPassword);
   });
 
   test('bare 401 → needsLogin', () async {
-    final c = containerWith(_FakeAuthApiClient(errors: {
-      '/api/public/account/delete': const AuthApiException(status: 401, message: 'unauthorized'),
-    }));
+    final c = containerWith(
+      _FakeAuthApiClient(
+        errors: {'/api/public/account/delete': const AuthApiException(status: 401, message: 'unauthorized')},
+      ),
+    );
     await c.read(deleteAccountNotifierProvider.notifier).deleteAccount('hunter2hunter2');
     expect(c.read(deleteAccountNotifierProvider).outcome, DeleteAccountOutcome.needsLogin);
   });
 
   test('403 ACCOUNT_LOCKED → accountLocked, never a password error', () async {
-    final c = containerWith(_FakeAuthApiClient(errors: {
-      '/api/public/account/delete':
-          const AuthApiException(status: 403, code: 'ACCOUNT_LOCKED', message: 'under investigation'),
-    }));
+    final c = containerWith(
+      _FakeAuthApiClient(
+        errors: {
+          '/api/public/account/delete': const AuthApiException(
+            status: 403,
+            code: 'ACCOUNT_LOCKED',
+            message: 'under investigation',
+          ),
+        },
+      ),
+    );
     await c.read(deleteAccountNotifierProvider.notifier).deleteAccount('hunter2hunter2');
-    expect(c.read(deleteAccountNotifierProvider).outcome, DeleteAccountOutcome.accountLocked,
-        reason: 'a locked account retyping a correct password must not be told it is wrong');
+    expect(
+      c.read(deleteAccountNotifierProvider).outcome,
+      DeleteAccountOutcome.accountLocked,
+      reason: 'a locked account retyping a correct password must not be told it is wrong',
+    );
   });
 
   test('409 PAYMENT_IN_FLIGHT → paymentInFlight', () async {
-    final c = containerWith(_FakeAuthApiClient(errors: {
-      '/api/public/account/delete':
-          const AuthApiException(status: 409, code: 'PAYMENT_IN_FLIGHT', message: 'payment settling'),
-    }));
+    final c = containerWith(
+      _FakeAuthApiClient(
+        errors: {
+          '/api/public/account/delete': const AuthApiException(
+            status: 409,
+            code: 'PAYMENT_IN_FLIGHT',
+            message: 'payment settling',
+          ),
+        },
+      ),
+    );
     await c.read(deleteAccountNotifierProvider.notifier).deleteAccount('hunter2hunter2');
     expect(c.read(deleteAccountNotifierProvider).outcome, DeleteAccountOutcome.paymentInFlight);
   });
@@ -136,9 +162,11 @@ void main() {
   // the proof-of-work is genuinely not being accepted, which is not something
   // the user can fix by retyping anything.
   test('bare 403 that survived the PoW retry → generic', () async {
-    final c = containerWith(_FakeAuthApiClient(errors: {
-      '/api/public/account/delete': const AuthApiException(status: 403, message: 'forbidden'),
-    }));
+    final c = containerWith(
+      _FakeAuthApiClient(
+        errors: {'/api/public/account/delete': const AuthApiException(status: 403, message: 'forbidden')},
+      ),
+    );
     await c.read(deleteAccountNotifierProvider.notifier).deleteAccount('hunter2hunter2');
     expect(c.read(deleteAccountNotifierProvider).outcome, DeleteAccountOutcome.generic);
   });
@@ -146,30 +174,31 @@ void main() {
   // A 429 body is text/plain despite looking like JSON, so it decodes to an
   // empty map and carries no code — the status is all there is to branch on.
   test('429 with no code → rateLimited', () async {
-    final c = containerWith(_FakeAuthApiClient(errors: {
-      '/api/public/account/delete': const AuthApiException(status: 429, message: 'too many requests'),
-    }));
+    final c = containerWith(
+      _FakeAuthApiClient(
+        errors: {'/api/public/account/delete': const AuthApiException(status: 429, message: 'too many requests')},
+      ),
+    );
     await c.read(deleteAccountNotifierProvider.notifier).deleteAccount('hunter2hunter2');
     expect(c.read(deleteAccountNotifierProvider).outcome, DeleteAccountOutcome.rateLimited);
   });
 
   test('unreachable host → unreachable', () async {
-    final c = containerWith(_FakeAuthApiClient(errors: {
-      '/api/public/account/delete': AuthApiException.unreachable('no route'),
-    }));
+    final c = containerWith(
+      _FakeAuthApiClient(errors: {'/api/public/account/delete': AuthApiException.unreachable('no route')}),
+    );
     await c.read(deleteAccountNotifierProvider.notifier).deleteAccount('hunter2hunter2');
     expect(c.read(deleteAccountNotifierProvider).outcome, DeleteAccountOutcome.unreachable);
   });
 
   test('5xx → generic, and the account is NOT reported deleted', () async {
-    final c = containerWith(_FakeAuthApiClient(errors: {
-      '/api/public/account/delete': const AuthApiException(status: 500, message: 'boom'),
-    }));
+    final c = containerWith(
+      _FakeAuthApiClient(errors: {'/api/public/account/delete': const AuthApiException(status: 500, message: 'boom')}),
+    );
     await c.read(deleteAccountNotifierProvider.notifier).deleteAccount('hunter2hunter2');
     final s = c.read(deleteAccountNotifierProvider);
     expect(s.outcome, DeleteAccountOutcome.generic);
     expect(s.phase, isNot(DeleteAccountPhase.success));
-    expect(stubLogout.called, isFalse,
-        reason: 'server first, device second: a failed delete must not wipe the device');
+    expect(stubLogout.called, isFalse, reason: 'server first, device second: a failed delete must not wipe the device');
   });
 }

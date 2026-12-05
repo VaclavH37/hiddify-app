@@ -50,21 +50,10 @@ String mintRaynToken(
   String secret = kConformanceSecret,
   int version = kLinkVersionV2,
   Uint8List? nonce,
-}) =>
-    mintRaynTokenBytes(
-      Uint8List.fromList(utf8.encode(url)),
-      secret: secret,
-      version: version,
-      nonce: nonce,
-    );
+}) => mintRaynTokenBytes(Uint8List.fromList(utf8.encode(url)), secret: secret, version: version, nonce: nonce);
 
 /// Mints a full `rayn://import/…` link.
-String mintRaynLink(
-  String url, {
-  String secret = kConformanceSecret,
-  int version = kLinkVersionV2,
-  Uint8List? nonce,
-}) =>
+String mintRaynLink(String url, {String secret = kConformanceSecret, int version = kLinkVersionV2, Uint8List? nonce}) =>
     kRaynLinkPrefix + mintRaynToken(url, secret: secret, version: version, nonce: nonce);
 
 /// Encrypts arbitrary bytes — for the "plaintext isn't valid UTF-8" case.
@@ -76,8 +65,7 @@ String mintRaynTokenBytes(
 }) {
   final key = RaynTokenDecryptor.deriveKey(secret);
   final iv = nonce ?? Uint8List.fromList(List<int>.generate(12, (_) => _rand.nextInt(256)));
-  final cipher = GCMBlockCipher(AESEngine())
-    ..init(true, AEADParameters(KeyParameter(key), 128, iv, Uint8List(0)));
+  final cipher = GCMBlockCipher(AESEngine())..init(true, AEADParameters(KeyParameter(key), 128, iv, Uint8List(0)));
   // Encrypt-mode `process` already appends the 16-byte tag.
   final ctAndTag = cipher.process(plaintext);
 

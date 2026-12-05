@@ -966,7 +966,11 @@ void main() {
 
     test('a subscription answer hands its Date over', () async {
       final sink = _RecordingClockSink();
-      final fake = _FakeHttpClient(steps: [_FakeStep.ok(headers: {'date': serverDate()})]);
+      final fake = _FakeHttpClient(
+        steps: [
+          _FakeStep.ok(headers: {'date': serverDate()}),
+        ],
+      );
       final parser = ProfileParser(ref: ref, httpClient: fake, clockEvidence: sink);
 
       await parser.updateRemote(rp: entity()).run();
@@ -977,7 +981,11 @@ void main() {
 
     test('so does an error answer', () async {
       final sink = _RecordingClockSink();
-      final fake = _FakeHttpClient(steps: [_FakeStep.status(404, '', headers: {'date': serverDate()})]);
+      final fake = _FakeHttpClient(
+        steps: [
+          _FakeStep.status(404, '', headers: {'date': serverDate()}),
+        ],
+      );
       final parser = ProfileParser(ref: ref, httpClient: fake, clockEvidence: sink);
 
       await parser.updateRemote(rp: entity()).run();
@@ -1097,7 +1105,9 @@ class _FakeHttpClient extends DioHttpClient {
             requestOptions: options,
             statusCode: status.statusCode,
             data: step.body,
-            headers: Headers.fromMap({for (final e in (step.headers ?? const {}).entries) e.key: ['${e.value}']}),
+            headers: Headers.fromMap({
+              for (final e in (step.headers ?? const {}).entries) e.key: ['${e.value}'],
+            }),
           ),
         );
       }

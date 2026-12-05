@@ -32,9 +32,9 @@ class NotificationDao extends DatabaseAccessor<Db> with _$NotificationDaoMixin i
 
   @override
   Stream<List<AppNotificationEntry>> watchAll() {
-    return (select(appNotifications)
-          ..orderBy([(tbl) => OrderingTerm(expression: tbl.createdAt, mode: OrderingMode.desc)]))
-        .watch();
+    return (select(
+      appNotifications,
+    )..orderBy([(tbl) => OrderingTerm(expression: tbl.createdAt, mode: OrderingMode.desc)])).watch();
   }
 
   @override
@@ -63,9 +63,9 @@ class NotificationDao extends DatabaseAccessor<Db> with _$NotificationDaoMixin i
 
   @override
   Future<void> markDismissed(String id) async {
-    await (update(appNotifications)..where((tbl) => tbl.id.equals(id))).write(
-      const AppNotificationsCompanion(dismissed: Value(true)),
-    );
+    await (update(
+      appNotifications,
+    )..where((tbl) => tbl.id.equals(id))).write(const AppNotificationsCompanion(dismissed: Value(true)));
   }
 
   @override
@@ -81,10 +81,11 @@ class NotificationDao extends DatabaseAccessor<Db> with _$NotificationDaoMixin i
   @override
   Future<bool> hasAnyOfKind(NotificationKind kind) async {
     final count = appNotifications.id.count();
-    final row = await (selectOnly(appNotifications)
-          ..addColumns([count])
-          ..where(appNotifications.kind.equalsValue(kind)))
-        .getSingle();
+    final row =
+        await (selectOnly(appNotifications)
+              ..addColumns([count])
+              ..where(appNotifications.kind.equalsValue(kind)))
+            .getSingle();
     return (row.read(count) ?? 0) > 0;
   }
 

@@ -165,7 +165,6 @@ class _Proxies implements ProxyRepository {
   @override
   Stream<Either<ProxyFailure, OutboundGroup?>> watchProxies() => throw UnimplementedError();
 
-
   @override
   TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag) => throw UnimplementedError();
 

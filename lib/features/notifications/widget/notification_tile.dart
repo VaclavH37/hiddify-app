@@ -53,10 +53,6 @@ class NotificationTile extends StatelessWidget {
       ),
     );
     if (!renewable) return surface;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => context.pushNamed('renew'),
-      child: surface,
-    );
+    return GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => context.pushNamed('renew'), child: surface);
   }
 }

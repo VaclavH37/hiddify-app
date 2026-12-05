@@ -35,12 +35,7 @@ enum PurchaseStatus {
 const Object _keep = Object();
 
 class PurchaseState {
-  const PurchaseState({
-    required this.status,
-    this.offers = const [],
-    this.outcome,
-    this.pendingOfferToken,
-  });
+  const PurchaseState({required this.status, this.offers = const [], this.outcome, this.pendingOfferToken});
 
   final PurchaseStatus status;
 

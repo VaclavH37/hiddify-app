@@ -76,9 +76,7 @@ class ConfigKeyStore with InfraLogger {
 
   Future<Uint8List?> _resolve() async {
     try {
-      final key = (Platform.isAndroid || Platform.isIOS)
-          ? await _fromPlatformChannel()
-          : await _fromSecureStorage();
+      final key = (Platform.isAndroid || Platform.isIOS) ? await _fromPlatformChannel() : await _fromSecureStorage();
       if (key == null) return null;
       if (key.length != keyLength) {
         loggy.error('config key is ${key.length} bytes, expected $keyLength');

@@ -121,27 +121,26 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
   Stream<ConnectionStatus> watchConnectionStatus() => connectionStatusFrom(singbox.watchStatus());
 
   @override
-  TaskEither<ConnectionFailure, Unit> connect(ProfileEntity activeProfile, bool disableMemoryLimit) =>
-      setup().flatMap(
-        (_) => applyConfigOption(activeProfile).flatMap(
-          (_) => _readConfig(activeProfile.id).flatMap(
-            (opened) => _guarded(
-              () => singbox.start(
-                // The path of the slot we OPENED, not of the primary. It is
-                // handed to the platform shell and kept as `activeConfigPath`, so
-                // that a start the system initiates on its own — quick-settings
-                // tile, always-on, iOS on-demand — decrypts the same config this
-                // connect chose. Naming the primary here would send exactly those
-                // starts back to a hub we just failed away from.
-                profilePathResolver.encFileForSlot(activeProfile.id, opened.slot).path,
-                opened.content,
-                activeProfile.name,
-                disableMemoryLimit,
-              ),
-            ),
+  TaskEither<ConnectionFailure, Unit> connect(ProfileEntity activeProfile, bool disableMemoryLimit) => setup().flatMap(
+    (_) => applyConfigOption(activeProfile).flatMap(
+      (_) => _readConfig(activeProfile.id).flatMap(
+        (opened) => _guarded(
+          () => singbox.start(
+            // The path of the slot we OPENED, not of the primary. It is
+            // handed to the platform shell and kept as `activeConfigPath`, so
+            // that a start the system initiates on its own — quick-settings
+            // tile, always-on, iOS on-demand — decrypts the same config this
+            // connect chose. Naming the primary here would send exactly those
+            // starts back to a hub we just failed away from.
+            profilePathResolver.encFileForSlot(activeProfile.id, opened.slot).path,
+            opened.content,
+            activeProfile.name,
+            disableMemoryLimit,
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   @override
   TaskEither<ConnectionFailure, Unit> disconnect() => singbox.stop().mapLeft(UnexpectedConnectionFailure.new);
@@ -175,32 +174,34 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
   /// user to go online rather than leaving them staring at a spinner.
   TaskEither<ConnectionFailure, ({String content, ConfigSlot slot})> _readConfig(String profileId) =>
       TaskEither(() async {
-    final prefs = ref.read(sharedPreferencesProvider).requireValue;
-    final repository = ref.read(profileRepositoryProvider).requireValue;
-    var slot = configSlotOf(prefs.getString(activeConfigSlotKey));
+        final prefs = ref.read(sharedPreferencesProvider).requireValue;
+        final repository = ref.read(profileRepositoryProvider).requireValue;
+        var slot = configSlotOf(prefs.getString(activeConfigSlotKey));
 
-    var content = (await repository.readConfig(profileId, slot: slot).run()).toNullable();
+        var content = (await repository.readConfig(profileId, slot: slot).run()).toNullable();
 
-    // NEVER leave the user with no config because a precached one is missing.
-    // The standby blob is an optimisation the client wrote for itself, and it
-    // is legitimately absent on a fresh install, after a failed standby fetch,
-    // or once its key has been rotated away. The primary is the config the
-    // subscription actually paid for, so fall back to it and forget the forced
-    // slot — the reachability ladder will detect the hub again and re-escalate
-    // if the primary really is still blocked.
-    if (content == null && slot != ConfigSlot.primary) {
-      loggy.warning("no usable [${slot.name}] config; falling back to the primary slot");
-      await prefs.remove(activeConfigSlotKey);
-      slot = ConfigSlot.primary;
-      content = (await repository.readConfig(profileId, slot: slot).run()).toNullable();
-    }
+        // NEVER leave the user with no config because a precached one is missing.
+        // The standby blob is an optimisation the client wrote for itself, and it
+        // is legitimately absent on a fresh install, after a failed standby fetch,
+        // or once its key has been rotated away. The primary is the config the
+        // subscription actually paid for, so fall back to it and forget the forced
+        // slot — the reachability ladder will detect the hub again and re-escalate
+        // if the primary really is still blocked.
+        if (content == null && slot != ConfigSlot.primary) {
+          loggy.warning("no usable [${slot.name}] config; falling back to the primary slot");
+          await prefs.remove(activeConfigSlotKey);
+          slot = ConfigSlot.primary;
+          content = (await repository.readConfig(profileId, slot: slot).run()).toNullable();
+        }
 
-    if (content == null) {
-      return left(const ConnectionFailure.unexpected("stored configuration is unavailable; refresh the subscription"));
-    }
-    await _dumpForDebug(content);
-    return right((content: content, slot: slot));
-  });
+        if (content == null) {
+          return left(
+            const ConnectionFailure.unexpected("stored configuration is unavailable; refresh the subscription"),
+          );
+        }
+        await _dumpForDebug(content);
+        return right((content: content, slot: slot));
+      });
 
   /// Debug builds only: writes the decrypted profile config to
   /// `<workingDir>/data/debug-profile-config.json` on every connect.

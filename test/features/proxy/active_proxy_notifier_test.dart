@@ -37,7 +37,10 @@ void main() {
   }
 
   List<OutboundGroup> groups(String tag, int delay) => [
-    OutboundGroup(tag: 'select', items: [OutboundInfo(tag: tag, urlTestDelay: delay)]),
+    OutboundGroup(
+      tag: 'select',
+      items: [OutboundInfo(tag: tag, urlTestDelay: delay)],
+    ),
   ];
 
   OutboundInfo? current() => container.read(activeProxyNotifierProvider).valueOrNull;
@@ -128,7 +131,6 @@ class _FakeProxyRepository implements ProxyRepository {
 
   @override
   Stream<Either<ProxyFailure, OutboundGroup?>> watchProxies() => throw UnimplementedError();
-
 
   @override
   TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag) => throw UnimplementedError();

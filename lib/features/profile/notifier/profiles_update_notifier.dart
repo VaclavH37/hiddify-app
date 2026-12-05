@@ -440,9 +440,13 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
         final updateInterval = profile.options?.updateInterval;
         // A retryable 4012 asked for a longer wait; a forced refresh (the
         // user's "Check again", the expiry watchdog) is still honoured.
-        final heldBack = !force && refreshHeldBack(DateTime.tryParse(prefs.getString(accountRetryNotBeforeKey) ?? ""), DateTime.now());
+        final heldBack =
+            !force &&
+            refreshHeldBack(DateTime.tryParse(prefs.getString(accountRetryNotBeforeKey) ?? ""), DateTime.now());
         if (heldBack) {
-          loggy.debug("holding back profile [${profile.id}] refresh until [${prefs.getString(accountRetryNotBeforeKey)}]");
+          loggy.debug(
+            "holding back profile [${profile.id}] refresh until [${prefs.getString(accountRetryNotBeforeKey)}]",
+          );
         } else if (force || profileRefreshDue(updateInterval, profile.lastUpdate, DateTime.now())) {
           final t = ref.read(translationsProvider).requireValue;
           final result = await _refreshCarryingCounters(profile.url);

@@ -148,7 +148,6 @@ class _FakeProxyRepository implements ProxyRepository {
   @override
   Stream<Either<ProxyFailure, List<OutboundGroup>>> watchActiveProxies() => throw UnimplementedError();
 
-
   @override
   TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag) => throw UnimplementedError();
 

@@ -10,13 +10,7 @@ void main() {
 
   // A subscription with no quota pressure and an expiry well outside the
   // 7-day window (100 days), so only the field under test moves things.
-  SubscriptionInfo sub({
-    int upload = 0,
-    int download = 0,
-    int total = 1000,
-    DateTime? expire,
-    DateTime? refillDate,
-  }) {
+  SubscriptionInfo sub({int upload = 0, int download = 0, int total = 1000, DateTime? expire, DateTime? refillDate}) {
     return SubscriptionInfo(
       upload: upload,
       download: download,
@@ -57,10 +51,7 @@ void main() {
       final expire = now.add(const Duration(days: 3));
       final r = evaluateNotifications(
         subInfo: sub(expire: expire),
-        state: NotificationDedupState(
-          expiryAnchorKey: expire.toIso8601String(),
-          expiryLastFiredDay: '2026-06-23',
-        ),
+        state: NotificationDedupState(expiryAnchorKey: expire.toIso8601String(), expiryLastFiredDay: '2026-06-23'),
         now: now,
       );
       expect(r.toCreate, isEmpty);
@@ -70,10 +61,7 @@ void main() {
       final expire = now.add(const Duration(days: 3));
       final r = evaluateNotifications(
         subInfo: sub(expire: expire),
-        state: NotificationDedupState(
-          expiryAnchorKey: expire.toIso8601String(),
-          expiryLastFiredDay: '2026-06-22',
-        ),
+        state: NotificationDedupState(expiryAnchorKey: expire.toIso8601String(), expiryLastFiredDay: '2026-06-22'),
         now: now,
       );
       expect(kinds(r), {NotificationKind.expiryReminder});
@@ -211,9 +199,7 @@ void main() {
       final r = evaluateNotifications(
         subInfo: sub(expire: expire),
         // Marker still points at last cycle's (now-past) renewal date.
-        state: NotificationDedupState(
-          renewalFiredAnchor: now.subtract(const Duration(days: 29)).toIso8601String(),
-        ),
+        state: NotificationDedupState(renewalFiredAnchor: now.subtract(const Duration(days: 29)).toIso8601String()),
         now: now,
         paymentProvider: 'google_play',
       );

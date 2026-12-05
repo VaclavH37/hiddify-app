@@ -50,11 +50,11 @@ class _FakeAuthApiClient extends AuthApiClient {
 
 /// A login response whose inline `subscription_url` cryptolink decrypts to [url].
 Map<String, dynamic> _loginResponse(String url, {int version = kLinkVersionV2}) => {
-      'session_token': 'sess-abc',
-      'user_id': 'uid-123',
-      'account_status': 'active',
-      'subscription_url': mintRaynLink(url, version: version),
-    };
+  'session_token': 'sess-abc',
+  'user_id': 'uid-123',
+  'account_status': 'active',
+  'subscription_url': mintRaynLink(url, version: version),
+};
 
 void main() {
   setUp(useTestSecret);
@@ -64,10 +64,7 @@ void main() {
 
   ProviderContainer containerWith(_FakeAuthApiClient api, _FakeSessionStore store) {
     final c = ProviderContainer(
-      overrides: [
-        authApiClientProvider.overrideWithValue(api),
-        sessionTokenStoreProvider.overrideWithValue(store),
-      ],
+      overrides: [authApiClientProvider.overrideWithValue(api), sessionTokenStoreProvider.overrideWithValue(store)],
     );
     addTearDown(c.dispose);
     return c;
@@ -78,12 +75,9 @@ void main() {
       final store = _FakeSessionStore();
       final c = containerWith(_FakeAuthApiClient(_loginResponse(activeUrl)), store);
 
-      await c.read(loginNotifierProvider.notifier).login(
-            'me@example.com',
-            'password12',
-            importProfile: false,
-            expectedSubscriptionUrl: activeUrl,
-          );
+      await c
+          .read(loginNotifierProvider.notifier)
+          .login('me@example.com', 'password12', importProfile: false, expectedSubscriptionUrl: activeUrl);
 
       expect(c.read(loginNotifierProvider).phase, LoginPhase.success);
       expect(store.token, 'sess-abc');
@@ -93,14 +87,14 @@ void main() {
     test('different account → accountMismatch and NO session is persisted', () async {
       final store = _FakeSessionStore();
       // The credentials authenticate to a different subscription than the active one.
-      final c = containerWith(_FakeAuthApiClient(_loginResponse('https://subscription-api.example.com/AccountB')), store);
+      final c = containerWith(
+        _FakeAuthApiClient(_loginResponse('https://subscription-api.example.com/AccountB')),
+        store,
+      );
 
-      await c.read(loginNotifierProvider.notifier).login(
-            'other@example.com',
-            'password12',
-            importProfile: false,
-            expectedSubscriptionUrl: activeUrl,
-          );
+      await c
+          .read(loginNotifierProvider.notifier)
+          .login('other@example.com', 'password12', importProfile: false, expectedSubscriptionUrl: activeUrl);
 
       final s = c.read(loginNotifierProvider);
       expect(s.phase, LoginPhase.outcome);
@@ -123,12 +117,9 @@ void main() {
         store,
       );
 
-      await c.read(loginNotifierProvider.notifier).login(
-            'me@example.com',
-            'password12',
-            importProfile: false,
-            expectedSubscriptionUrl: activeUrl,
-          );
+      await c
+          .read(loginNotifierProvider.notifier)
+          .login('me@example.com', 'password12', importProfile: false, expectedSubscriptionUrl: activeUrl);
 
       expect(c.read(loginNotifierProvider).outcome, LoginOutcome.accountMismatch);
       expect(store.tokenWrites, 0);
@@ -141,12 +132,9 @@ void main() {
       final store = _FakeSessionStore();
       final c = containerWith(_FakeAuthApiClient(_loginResponse(activeUrl, version: 0x03)), store);
 
-      await c.read(loginNotifierProvider.notifier).login(
-            'me@example.com',
-            'password12',
-            importProfile: false,
-            expectedSubscriptionUrl: activeUrl,
-          );
+      await c
+          .read(loginNotifierProvider.notifier)
+          .login('me@example.com', 'password12', importProfile: false, expectedSubscriptionUrl: activeUrl);
 
       expect(c.read(loginNotifierProvider).outcome, LoginOutcome.accountMismatch);
       expect(store.tokenWrites, 0);

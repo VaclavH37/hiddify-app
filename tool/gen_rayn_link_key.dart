@@ -130,9 +130,7 @@ void main(List<String> args) {
   _writeTable(buf, '_t1', salt);
 
   File(_outputPath).writeAsStringSync(buf.toString());
-  stdout.writeln(
-    'wrote $_outputPath (key id $keyId${isDev ? ', DEVELOPMENT SECRET' : ''})',
-  );
+  stdout.writeln('wrote $_outputPath (key id $keyId${isDev ? ', DEVELOPMENT SECRET' : ''})');
 }
 
 void _writeTable(StringBuffer buf, String name, Uint8List bytes) {

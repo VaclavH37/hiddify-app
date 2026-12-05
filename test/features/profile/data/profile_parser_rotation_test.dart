@@ -10,10 +10,7 @@ void main() {
   group('extractRotation', () {
     test('returns null when `new-url` header is absent', () {
       expect(ProfileParser.extractRotation(const {}), isNull);
-      expect(
-        ProfileParser.extractRotation(const {'content-type': 'application/json'}),
-        isNull,
-      );
+      expect(ProfileParser.extractRotation(const {'content-type': 'application/json'}), isNull);
     });
 
     test('returns null on empty / whitespace header', () {
@@ -22,17 +19,11 @@ void main() {
     });
 
     test('returns null when value is non-rayn https URL', () {
-      expect(
-        ProfileParser.extractRotation(const {'new-url': 'https://malicious.example.com/sub'}),
-        isNull,
-      );
+      expect(ProfileParser.extractRotation(const {'new-url': 'https://malicious.example.com/sub'}), isNull);
     });
 
     test('returns null on rayn:// without /import/ prefix', () {
-      expect(
-        ProfileParser.extractRotation(const {'new-url': 'rayn://something/abc'}),
-        isNull,
-      );
+      expect(ProfileParser.extractRotation(const {'new-url': 'rayn://something/abc'}), isNull);
     });
 
     test('returns null on rayn://import/ with empty token', () {
@@ -40,10 +31,7 @@ void main() {
     });
 
     test('returns null when the rayn://import/<token> ciphertext is garbage', () {
-      expect(
-        ProfileParser.extractRotation(const {'new-url': 'rayn://import/not_a_real_token_x'}),
-        isNull,
-      );
+      expect(ProfileParser.extractRotation(const {'new-url': 'rayn://import/not_a_real_token_x'}), isNull);
     });
 
     test('returns decrypted url and full rayn:// link when header is valid', () {

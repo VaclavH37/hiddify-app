@@ -91,9 +91,7 @@ class DeleteAccountNotifier extends _$DeleteAccountNotifier with AppLogger {
     // The distinction that matters most. Without it a mistyped password reads
     // as an expired session and throws the user back to the sign-in step.
     if (e.status == 401) {
-      return e.code == 'INVALID_CREDENTIALS'
-          ? DeleteAccountOutcome.invalidPassword
-          : DeleteAccountOutcome.needsLogin;
+      return e.code == 'INVALID_CREDENTIALS' ? DeleteAccountOutcome.invalidPassword : DeleteAccountOutcome.needsLogin;
     }
 
     // 403 ACCOUNT_LOCKED. Reporting this as a password failure would tell a

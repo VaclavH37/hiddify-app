@@ -66,15 +66,7 @@ void main() {
   });
 
   group('legacy schemes are rejected', () {
-    for (final scheme in const [
-      'hiddify',
-      'v2ray',
-      'v2rayn',
-      'v2rayng',
-      'clash',
-      'clashmeta',
-      'sing-box',
-    ]) {
+    for (final scheme in const ['hiddify', 'v2ray', 'v2rayn', 'v2rayng', 'clash', 'clashmeta', 'sing-box']) {
       test('$scheme:// is no longer accepted', () {
         // Both the import-style path and the ?url= query-param form must be
         // rejected now that only `rayn` is in `LinkParser.protocols`.

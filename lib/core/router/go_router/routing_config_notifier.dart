@@ -29,10 +29,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'routing_config_notifier.g.dart';
 
 // each branch in go router has its own focus scope
-final branchesScope = <String, FocusScopeNode>{
-  'home': FocusScopeNode(),
-  'settings': FocusScopeNode(),
-};
+final branchesScope = <String, FocusScopeNode>{'home': FocusScopeNode(), 'settings': FocusScopeNode()};
 
 // when the routing config is not yet initialized, this config is used
 final loadingConfig = RoutingConfig(
@@ -123,11 +120,7 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                   path: '/home',
                   builder: (_, _) => FocusScope(node: branchesScope['home'], child: const HomePage()),
                   routes: <GoRoute>[
-                    GoRoute(
-                      name: 'proxies',
-                      path: '/proxies',
-                      builder: (_, _) => const ProxiesOverviewPage(),
-                    ),
+                    GoRoute(name: 'proxies', path: '/proxies', builder: (_, _) => const ProxiesOverviewPage()),
                     GoRoute(
                       name: 'notifications',
                       path: '/notifications',
@@ -146,17 +139,8 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                   // ShellBackHandler on the shell. One inside this branch stays
                   // mounted after the user leaves it and swallows back presses
                   // meant for Home.
-                  builder: (_, _) => FocusScope(
-                    node: branchesScope['settings'],
-                    child: const SettingsPage(),
-                  ),
-                  routes: <GoRoute>[
-                    GoRoute(
-                      name: 'about',
-                      path: '/about',
-                      builder: (_, _) => const AboutPage(),
-                    ),
-                  ],
+                  builder: (_, _) => FocusScope(node: branchesScope['settings'], child: const SettingsPage()),
+                  routes: <GoRoute>[GoRoute(name: 'about', path: '/about', builder: (_, _) => const AboutPage())],
                 ),
               ],
             ),
@@ -164,16 +148,8 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
         ),
         // Mobile prominent-disclosure screens (registered on all platforms but
         // only reachable on mobile — desktop skips the redirect gate above).
-        GoRoute(
-          name: 'vpnDisclosure',
-          path: '/disclosure/vpn',
-          builder: (_, _) => const VpnDisclosurePage(),
-        ),
-        GoRoute(
-          name: 'dataDisclosure',
-          path: '/disclosure/data',
-          builder: (_, _) => const DataDisclosurePage(),
-        ),
+        GoRoute(name: 'vpnDisclosure', path: '/disclosure/vpn', builder: (_, _) => const VpnDisclosurePage()),
+        GoRoute(name: 'dataDisclosure', path: '/disclosure/data', builder: (_, _) => const DataDisclosurePage()),
         GoRoute(
           name: 'auth',
           path: '/auth',
@@ -202,29 +178,17 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
         // plan to an auto-renewing Google Play subscription. Reached from
         // Settings → Account for users whose payment provider isn't google_play.
         // Not under `/auth`, so the redirect leaves it alone once a profile exists.
-        GoRoute(
-          name: 'planTransition',
-          path: '/upgrade',
-          builder: (_, _) => const PlanTransitionPage(),
-        ),
+        GoRoute(name: 'planTransition', path: '/upgrade', builder: (_, _) => const PlanTransitionPage()),
         // Post-auth full-screen: the account has lapsed or is unavailable.
         // Pushed by AccountRedirect when a refresh returns the verdict, and
         // opened from the orb, the home banner, the inbox and Settings.
         // Outside `/auth` for the same reason as /upgrade.
-        GoRoute(
-          name: 'renew',
-          path: '/renew',
-          builder: (_, _) => const RenewPage(),
-        ),
+        GoRoute(name: 'renew', path: '/renew', builder: (_, _) => const RenewPage()),
         // Post-auth full-screen: permanent account deletion, required by App
         // Store guideline 5.1.1(v). Outside `/auth` for the same reason as
         // /upgrade — the redirect must leave it alone while a profile exists,
         // because deleting the account is only reachable once you have one.
-        GoRoute(
-          name: 'deleteAccount',
-          path: '/account/delete',
-          builder: (_, _) => const DeleteAccountPage(),
-        ),
+        GoRoute(name: 'deleteAccount', path: '/account/delete', builder: (_, _) => const DeleteAccountPage()),
       ],
     );
   }

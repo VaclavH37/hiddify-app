@@ -89,9 +89,7 @@ class PurchaseNotifier extends _$PurchaseNotifier with InfraLogger {
     }
     final raw = await _service.loadOffers();
     final offers = _transition ? reduceUpgradeOffers(raw) : reduceStoreOffers(raw);
-    state = offers.isEmpty
-        ? PurchaseState.unavailable
-        : PurchaseState(status: PurchaseStatus.ready, offers: offers);
+    state = offers.isEmpty ? PurchaseState.unavailable : PurchaseState(status: PurchaseStatus.ready, offers: offers);
   }
 
   /// Launch the store's purchase sheet for [offer]. The purchase result returns

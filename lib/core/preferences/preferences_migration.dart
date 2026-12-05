@@ -168,9 +168,7 @@ class PreferencesVersion3Migration extends PreferencesMigrationStep with InfraLo
 
   @override
   Future<void> migrate() async {
-    const keysToClear = [
-      "connection-test-url",
-    ];
+    const keysToClear = ["connection-test-url"];
     for (final key in keysToClear) {
       await sharedPreferences.remove(key);
     }
@@ -189,9 +187,7 @@ class PreferencesVersion4Migration extends PreferencesMigrationStep with InfraLo
 
   @override
   Future<void> migrate() async {
-    const keysToClear = [
-      "connection-test-url",
-    ];
+    const keysToClear = ["connection-test-url"];
     for (final key in keysToClear) {
       await sharedPreferences.remove(key);
     }
@@ -209,9 +205,7 @@ class PreferencesVersion5Migration extends PreferencesMigrationStep with InfraLo
 
   @override
   Future<void> migrate() async {
-    const keysToClear = [
-      "direct-dns-domain-strategy",
-    ];
+    const keysToClear = ["direct-dns-domain-strategy"];
     for (final key in keysToClear) {
       await sharedPreferences.remove(key);
     }

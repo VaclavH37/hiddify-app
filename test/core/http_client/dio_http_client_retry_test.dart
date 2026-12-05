@@ -38,11 +38,7 @@ void main() {
 
   String url() => 'http://127.0.0.1:${server.port}/sub';
 
-  DioHttpClient client() => DioHttpClient(
-    timeout: const Duration(seconds: 5),
-    userAgent: 'test',
-    debug: false,
-  );
+  DioHttpClient client() => DioHttpClient(timeout: const Duration(seconds: 5), userAgent: 'test', debug: false);
 
   void json(HttpResponse res, int status, Object body) {
     res.statusCode = status;
@@ -57,7 +53,9 @@ void main() {
   }
 
   test('a plain 200 with a JSON content type stays a String', () async {
-    script = [(res) => json(res, 200, {'error_code': 4010})];
+    script = [
+      (res) => json(res, 200, {'error_code': 4010}),
+    ];
     final rs = await client().getText(url());
     expect(rs.data, isA<String>());
   });

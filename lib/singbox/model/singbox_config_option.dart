@@ -20,6 +20,7 @@ class SingboxConfigOption with _$SingboxConfigOption {
     required bool blockAds,
     required bool executeConfigAsIs,
     required LogLevel logLevel,
+
     /// Path the core writes sing-box logs to. Empty string = no file (memory /
     /// console only), which is what release builds send — a persistent log
     /// naming servers and domains is a liability on an inspectable device.
@@ -35,6 +36,7 @@ class SingboxConfigOption with _$SingboxConfigOption {
     required TunImplementation tunImplementation,
     required int mtu,
     required bool strictRoute,
+
     /// Prefixes kept out of the tun. Test builds only, and empty in every
     /// shipped build; see `Constants.testRouteExcludeAddress`.
     required List<String> testRouteExcludeAddress,

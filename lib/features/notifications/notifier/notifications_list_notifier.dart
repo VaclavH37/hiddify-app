@@ -9,10 +9,7 @@ part 'notifications_list_notifier.g.dart';
 /// All notifications, newest first — backs the inbox screen.
 @riverpod
 Stream<List<AppNotification>> notificationsList(Ref ref) {
-  return ref
-      .watch(notificationDataSourceProvider)
-      .watchAll()
-      .map((rows) => rows.map((row) => row.toEntity()).toList());
+  return ref.watch(notificationDataSourceProvider).watchAll().map((rows) => rows.map((row) => row.toEntity()).toList());
 }
 
 /// Undismissed notifications, newest first — backs the connection-page banner.

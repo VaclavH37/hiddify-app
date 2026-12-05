@@ -64,15 +64,11 @@ class CoreCertificatePin {
   }
 
   /// TLS credentials that accept this certificate and nothing else.
-  ChannelCredentials credentials() => ChannelCredentials.secure(
-    certificates: pem,
-    onBadCertificate: (certificate, _) => matches(certificate),
-  );
+  ChannelCredentials credentials() =>
+      ChannelCredentials.secure(certificates: pem, onBadCertificate: (certificate, _) => matches(certificate));
 
   static Uint8List? _derFromPem(Uint8List pem) {
-    final body = String.fromCharCodes(
-      pem,
-    ).replaceAll(RegExp('-----[^-]+-----'), '').replaceAll(RegExp(r'\s'), '');
+    final body = String.fromCharCodes(pem).replaceAll(RegExp('-----[^-]+-----'), '').replaceAll(RegExp(r'\s'), '');
     if (body.isEmpty) return null;
     try {
       return base64.decode(body);

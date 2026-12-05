@@ -134,9 +134,7 @@ class Db extends _$Db with InfraLogger {
           // Raw SQL on purpose: the generated schema for v11 no longer has
           // these enum values to name, and the rows are transient inbox
           // entries, so there is nothing to preserve or translate.
-          await customStatement(
-            "DELETE FROM app_notifications WHERE kind IN ('quota80', 'quota90', 'quota100')",
-          );
+          await customStatement("DELETE FROM app_notifications WHERE kind IN ('quota80', 'quota90', 'quota100')");
         },
       ),
     );

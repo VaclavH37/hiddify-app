@@ -39,11 +39,9 @@ abstract class Constants {
   /// Read only behind [diagnosticsBuild] (see `singboxConfigOptions`), so a
   /// shipped build sends an empty list whatever this define says. The core
   /// rejects a malformed prefix rather than dropping it.
-  static List<String> get testRouteExcludeAddress => const String.fromEnvironment("RAYN_TEST_ROUTE_EXCLUDE")
-      .split(',')
-      .map((prefix) => prefix.trim())
-      .where((prefix) => prefix.isNotEmpty)
-      .toList();
+  static List<String> get testRouteExcludeAddress => const String.fromEnvironment(
+    "RAYN_TEST_ROUTE_EXCLUDE",
+  ).split(',').map((prefix) => prefix.trim()).where((prefix) => prefix.isNotEmpty).toList();
 
   /// Base URL of the rule-set mirror, without a trailing slash: Rayn Labs'
   /// R2 bucket behind Cloudflare, published weekly by the private
@@ -101,8 +99,7 @@ abstract class Constants {
   ///
   /// **Never distribute a build with this set.** The latency it reports is
   /// asserted, not measured, and so are the prices.
-  static const marketingScreenshots =
-      bool.fromEnvironment("MARKETING_SCREENSHOTS") || marketingDelayMsOverride > 0;
+  static const marketingScreenshots = bool.fromEnvironment("MARKETING_SCREENSHOTS") || marketingDelayMsOverride > 0;
 
   static const appName = "Rayn VPN";
 
@@ -144,7 +141,6 @@ abstract class Constants {
   static const iapProductId = "rayn_premium";
 }
 
-
 abstract class AddProfileModalConst {
   static const fixBtnsGap = 16.0;
   static const fixBtnsGapCount = 4;
@@ -155,7 +151,6 @@ abstract class AddProfileModalConst {
   static const navBarcontentHeight = 32.0;
   static const navBarHeight = navBarGap + navBarBottomGap + navBarcontentHeight;
 }
-
 
 abstract class BottomSheetConst {
   static const maxWidth = 456.0;

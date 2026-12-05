@@ -36,7 +36,9 @@ void main() {
   });
 
   test('400 → validationError carrying the server message', () async {
-    final c = containerWith(_FakeAuthApiClient(error: const AuthApiException(status: 400, message: 'password is too common')));
+    final c = containerWith(
+      _FakeAuthApiClient(error: const AuthApiException(status: 400, message: 'password is too common')),
+    );
     await c.read(registerNotifierProvider.notifier).register('user@example.com', 'password12', 'Alex');
     final s = c.read(registerNotifierProvider);
     expect(s.outcome, RegisterOutcome.validationError);
@@ -44,13 +46,17 @@ void main() {
   });
 
   test('429 → tooManyRequests', () async {
-    final c = containerWith(_FakeAuthApiClient(error: const AuthApiException(status: 429, message: 'too many requests')));
+    final c = containerWith(
+      _FakeAuthApiClient(error: const AuthApiException(status: 429, message: 'too many requests')),
+    );
     await c.read(registerNotifierProvider.notifier).register('user@example.com', 'password12', 'Alex');
     expect(c.read(registerNotifierProvider).outcome, RegisterOutcome.tooManyRequests);
   });
 
   test('403 → verifyFailed', () async {
-    final c = containerWith(_FakeAuthApiClient(error: const AuthApiException(status: 403, message: 'challenge verification failed')));
+    final c = containerWith(
+      _FakeAuthApiClient(error: const AuthApiException(status: 403, message: 'challenge verification failed')),
+    );
     await c.read(registerNotifierProvider.notifier).register('user@example.com', 'password12', 'Alex');
     expect(c.read(registerNotifierProvider).outcome, RegisterOutcome.verifyFailed);
   });

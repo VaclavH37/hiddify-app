@@ -27,7 +27,9 @@ void main() {
   test('error → failed (kept neutral)', () async {
     final c = ProviderContainer(
       overrides: [
-        authApiClientProvider.overrideWithValue(_FakeAuthApiClient(error: const AuthApiException(status: 429, message: 'x'))),
+        authApiClientProvider.overrideWithValue(
+          _FakeAuthApiClient(error: const AuthApiException(status: 429, message: 'x')),
+        ),
       ],
     );
     addTearDown(c.dispose);
