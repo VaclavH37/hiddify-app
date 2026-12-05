@@ -290,6 +290,27 @@ void main() {
       expect(rp.name, equals("title"));
       expect(rp.subInfo, isNull);
     });
+
+    // NaN and Infinity parse as numbers, and truncating them threw, failing the
+    // whole profile. They now read as unreadable, as "total=abc" always did.
+    for (final value in ["NaN", "Infinity", "-Infinity"]) {
+      test("Should read a total of $value like any unreadable total: unlimited", () {
+        final rp = parseWithHeaders({
+          "profile-title": "title",
+          "subscription-userinfo": "upload=0;download=1024;total=$value;expire=1704054600",
+        });
+        expect(rp.subInfo?.total, equals(ProfileParser.infiniteTrafficThreshold + 1));
+      });
+
+      test("Should still load the profile when upload is $value", () {
+        final rp = parseWithHeaders({
+          "profile-title": "title",
+          "subscription-userinfo": "upload=$value;download=1024;total=10240;expire=1704054600",
+        });
+        expect(rp.name, equals("title"));
+        expect(rp.subInfo, isNull);
+      });
+    }
   });
 
   group("profile-update-interval", () {

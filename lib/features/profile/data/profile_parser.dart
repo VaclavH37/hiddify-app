@@ -698,7 +698,9 @@ class ProfileParser {
   /// A segment that is not a `key=value` pair (a trailing `;`, a stray `;;`, a
   /// bare word) is skipped. Every segment used to be read as a pair, so one of
   /// those threw, and because [parse] is one try/catch the whole profile failed
-  /// to load. Values may be decimals and are truncated.
+  /// to load. Values may be decimals and are truncated; one that is not a finite
+  /// number is unreadable, like any other non-number (`NaN` and `Infinity`
+  /// parse, but truncating them throws).
   static SubscriptionInfo? _parseSubscriptionInfo(String subInfoStr) {
     final map = <String, int?>{};
     for (final segment in subInfoStr.split(';')) {
@@ -706,7 +708,8 @@ class ProfileParser {
       if (parts.length < 2) continue;
       final key = parts.first.trim();
       if (key.isEmpty) continue;
-      map[key] = num.tryParse(parts[1].trim())?.toInt();
+      final value = num.tryParse(parts[1].trim());
+      map[key] = value != null && value.isFinite ? value.toInt() : null;
     }
     if (map case {"upload": final upload?, "download": final download?, "total": final total, "expire": var expire}) {
       final total1 = (total == null || total == 0) ? infiniteTrafficThreshold + 1 : total;
