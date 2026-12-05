@@ -1,0 +1,15 @@
+# Translations: `dart run slang` (`make translate`) reads this file and writes
+# lib/gen/translations*.g.dart from assets/translations/*.i18n.json.
+#
+# The only generator. build_runner used to run slang_build_runner too, which
+# wrote the same file and then failed with "InvalidOutputException: Asset
+# already exists" whenever `dart run slang` had written it first, or left it
+# stale when it had not run at all.
+base_locale: en
+fallback_strategy: base_locale
+input_directory: assets/translations
+input_file_pattern: .i18n.json
+output_directory: lib/gen
+output_file_name: translations.g.dart
+translation_class_visibility: public
+locale_handling: false
