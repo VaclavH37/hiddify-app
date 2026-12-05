@@ -14,19 +14,11 @@ sealed class ProxyFailure with _$ProxyFailure, Failure {
   @With<ExpectedFailure>()
   const factory ProxyFailure.serviceNotRunning() = ServiceNotRunning;
 
-  @With<ExpectedFailure>()
-  const factory ProxyFailure.unknownIp() = UnknownIp;
-
-  @With<ExpectedMeasuredFailure>()
-  const factory ProxyFailure.unableToRetrieveIp([Object? error, StackTrace? stackTrace]) = UnableToRetrieveIp;
-
   @override
   ({String type, String? message}) present(TranslationsEn t) {
     return switch (this) {
       ProxyUnexpectedFailure() => (type: t.errors.unexpected, message: null),
       ServiceNotRunning() => (type: t.errors.singbox.serviceNotRunning, message: null),
-      UnknownIp() => (type: t.common.unknown, message: null),
-      UnableToRetrieveIp() => (type: t.errors.unexpected, message: null),
     };
   }
 }

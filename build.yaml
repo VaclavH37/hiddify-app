@@ -1,9 +1,9 @@
 targets:
   $default:
     builders:
-      # Scoped to the three files that actually use dart_mappable. Left
+      # Scoped to the two files that actually use dart_mappable. Left
       # unscoped it analyses every library in the package — 2923 inputs to
-      # produce three mappers — and crashes on `analyzer` 7.6.0 evaluating
+      # produce two mappers — and crashes on `analyzer` 7.6.0 evaluating
       # constant asserts in Flutter framework code compiled for Dart 3.11
       # ("Class 'ClassElementImpl2' has no instance getter 'isStatic'").
       #
@@ -15,7 +15,6 @@ targets:
         generate_for:
           - lib/core/model/optional_range.dart
           - lib/features/log/model/log_level.dart
-          - lib/features/proxy/model/ip_info_entity.dart
       json_serializable:
         options:
           explicit_to_json: true
