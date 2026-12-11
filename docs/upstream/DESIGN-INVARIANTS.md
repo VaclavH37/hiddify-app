@@ -318,29 +318,9 @@ global `-dont*` switches, would be just as quiet. The keeps are the other half:
 a minified build that strips the gomobile bridge still builds and signs, then
 fails at connect.
 
-Unused resources are removed as well (`shrinkResources true`, since 1.6.7, for
-Play's "Resource shrinking isn't enabled"). The shrinker runs in safe mode,
-stated in `android/app/src/main/res/raw/keep.xml`, which also keeps resources
-whose names appear as strings in code, the way a library looks one up at
-runtime. A resource needed only by name goes in `tools:keep` there; without it
-the build passes and a screen loses an icon or crashes. Resources are about
-1 MB of a 120 MB universal APK, so the gain is the cleared Play item, not size.
-Two consequences:
-- The Play Billing library's three config files (`raw/...heterodyne_info`,
-  `raw/...registration_info`, `xml/...phenotype`) are in `tools:keep`. Nothing
-  references them, and billing can only be tested through a Play install.
-- ABI splits are off for bundle builds. With them on, the plugin shrinks the
-  resources once per split, and `buildReleasePreBundle` fails with "Sequence
-  contains more than one matching element".
-The Android Gradle plugin stays on 8.x until the Flutter upgrade: its optimized
-shrinker, the default from 9.0, would save little more, and a plugin bump also
-changes the R8 that holds the Go bridge.
-
 - **Enforced by:** `test/design/design_invariants_test.dart`, group *Android
   release runs R8*:
   - `minifyEnabled true` in `android/app/build.gradle`;
-  - `shrinkResources true`, `keep.xml` in safe mode with the billing keeps, and
-    ABI splits off for bundle builds;
   - the `go.**`, `com.raynlabs.core.**` and `com.raynlabs.app.**` keeps in
     `proguard-rules.pro`;
   - none of `-ignorewarnings`, `-dontobfuscate`, `-dontshrink` or

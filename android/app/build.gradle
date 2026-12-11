@@ -81,12 +81,7 @@ android {
 
     splits {
         abi {
-            // APK builds only. A bundle has no use for ABI splits (Play cuts its
-            // own per-ABI APKs), and with shrinkResources Android Gradle plugin
-            // 8.x shrinks the resources once per split, after which
-            // buildReleasePreBundle finds four resource files where it wants one:
-            // "Sequence contains more than one matching element".
-            enable !gradle.startParameter.taskNames.any { it.toLowerCase().contains('bundle') }
+            enable true
             reset()
             //noinspection ChromeOsAbiSupport
             include "x86_64", "armeabi-v7a", "arm64-v8a"
@@ -124,18 +119,9 @@ android {
             // are in proguard-rules.pro. A build that strips the bridge still
             // builds and signs, so validate changes to the rules on a device
             // (CORE_BUILD.md → "Minification (R8)").
-            //
-            // Unused resources are removed too (Play: "Resource shrinking isn't
-            // enabled"), in the shrinker's safe mode, which res/raw/keep.xml
-            // states. Nearly all of them come from libraries; ours are referenced
-            // from the manifest or R.*. A resource a library looks up only by
-            // name at runtime would be removed without a tools:keep there, and
-            // shows as a blank or crashing screen, not a build error, so check
-            // the removed list and the rarely seen screens (billing, scanner).
-            // The optimized shrinker arrives with Android Gradle plugin 9.
             // DESIGN-INVARIANTS.md#android-release-r8
             minifyEnabled true
-            shrinkResources true
+            shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             ndk {
                 //noinspection ChromeOsAbiSupport

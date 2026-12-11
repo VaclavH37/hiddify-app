@@ -648,38 +648,6 @@ void main() {
       );
     });
 
-    test('the release build shrinks resources, in safe mode', () {
-      // Play: "Resource shrinking isn't enabled". Safe mode also keeps what a
-      // library looks up by name at runtime; strict mode would remove it and the
-      // build would still pass.
-      expect(gradle, contains('shrinkResources true'));
-      expect(gradle, isNot(contains('shrinkResources false')));
-      final keep = File('android/app/src/main/res/raw/keep.xml').readAsStringSync();
-      expect(keep, contains('tools:shrinkMode="safe"'));
-    });
-
-    test('ABI splits are off for bundle builds', () {
-      // With shrinkResources, Android Gradle plugin 8.x shrinks once per ABI
-      // split, and buildReleasePreBundle then fails: "Sequence contains more than
-      // one matching element". Splits are for APKs; Play cuts its own from a
-      // bundle.
-      expect(gradle, contains("enable !gradle.startParameter.taskNames.any { it.toLowerCase().contains('bundle') }"));
-    });
-
-    test("the Play Billing library's runtime config survives resource shrinking", () {
-      // Nothing references these three statically, so the shrinker removed them
-      // in the first 1.6.7 build. Billing can only be tested through a Play
-      // install, so they are kept rather than risk the purchase flow.
-      final keep = File('android/app/src/main/res/raw/keep.xml').readAsStringSync();
-      for (final resource in const [
-        '@raw/com_android_billingclient_heterodyne_info',
-        '@raw/com_android_billingclient_registration_info',
-        '@xml/com_android_billingclient_phenotype',
-      ]) {
-        expect(keep, contains(resource));
-      }
-    });
-
     for (final keep in const [
       '-keep class go.** { *; }',
       '-keep class com.raynlabs.core.** { *; }',
