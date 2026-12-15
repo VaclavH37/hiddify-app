@@ -75,6 +75,12 @@ class _FakeBilling implements RaynBilling {
 
   @override
   Future<void> endConnection() async {}
+
+  @override
+  Future<RaynSubscriptionStatus> currentSubscription(String productId) async => RaynSubscriptionStatus(active: false);
+
+  @override
+  Future<LaunchResult> launchPromotionalPurchase(RaynPromotionalOffer offer) async => LaunchResult(responseCode: 0);
 }
 
 RaynPurchase _purchase({RaynPurchaseState state = RaynPurchaseState.purchased}) => RaynPurchase(

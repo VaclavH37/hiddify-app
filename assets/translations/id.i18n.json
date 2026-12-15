@@ -514,6 +514,29 @@
       "unreachable": "Tidak dapat menjangkau server. Periksa koneksi Anda dan coba lagi.",
       "unavailable": "Kode undangan sedang tidak tersedia.",
       "failed": "Terjadi kesalahan. Silakan coba lagi."
+    },
+    "claim": {
+      "settingsRow": "Klaim satu bulan gratis",
+      "settingsRowHint": "Untuk teman yang berlangganan dengan kode undangan Anda",
+      "title": "Klaim satu bulan gratis",
+      "needsSignIn": "Masuk untuk mengklaim bulan gratis yang Anda peroleh dengan mengundang teman.",
+      "none": "Saat ini Anda tidak punya bulan gratis untuk diklaim.",
+      "rewardDays": "${days} hari gratis",
+      "ready": "Siap diklaim",
+      "finish": "Selesaikan klaim",
+      "granted": "Berlaku pada perpanjangan berikutnya",
+      "processing": "Diproses",
+      "claim": "Klaim",
+      "appliesAtRenewal": "Bulan gratis Anda berlaku pada perpanjangan berikutnya.",
+      "activeNow": "Bulan gratis Anda sudah aktif.",
+      "inFlight": "Bulan gratis Anda sebelumnya masih menunggu digunakan.",
+      "notAppStore": "Bulan gratis diklaim dengan langganan App Store.",
+      "productNotOffered": "Paket ini belum dapat menerima bulan gratis. Silakan hubungi dukungan.",
+      "unavailable": "Bulan gratis tidak dapat diklaim saat ini. Coba lagi nanti.",
+      "tooMany": "Terlalu banyak percobaan. Coba lagi nanti.",
+      "unreachable": "Tidak dapat menjangkau server. Jika langganan Anda telah berakhir, berlangganan lagi terlebih dahulu, lalu klaim bulan gratis Anda.",
+      "accountMismatch": "Bulan gratis ini milik akun lain. Masuk dengan akun yang digunakan perangkat ini.",
+      "failed": "Terjadi kesalahan. Silakan coba lagi."
     }
   }
 }

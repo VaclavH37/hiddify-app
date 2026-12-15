@@ -22,6 +22,7 @@ import 'package:hiddify/features/home/widget/home_page.dart';
 import 'package:hiddify/features/notifications/widget/notifications_inbox_page.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_page.dart';
+import 'package:hiddify/features/referral/widget/claim_page.dart';
 import 'package:hiddify/features/referral/widget/invite_page.dart';
 import 'package:hiddify/features/settings/overview/settings_page.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -147,6 +148,9 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                     // middleware is sending an invite code; the page leaves when
                     // it stops.
                     GoRoute(name: 'invite', path: '/invite', builder: (_, _) => const InvitePage()),
+                    // Settings → Account → Claim a free month (iOS): referral
+                    // rewards claimed with an App Store promotional offer.
+                    GoRoute(name: 'claim', path: '/claim', builder: (_, _) => const ClaimPage()),
                   ],
                 ),
               ],

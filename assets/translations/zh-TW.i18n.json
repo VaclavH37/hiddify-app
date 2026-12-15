@@ -514,6 +514,29 @@
       "unreachable": "無法連線至伺服器，請檢查網路後再試。",
       "unavailable": "邀請碼暫時無法使用。",
       "failed": "發生問題，請再試一次。"
+    },
+    "claim": {
+      "settingsRow": "領取一個月免費使用",
+      "settingsRowHint": "因好友使用您的邀請碼訂閱而獲得",
+      "title": "領取一個月免費使用",
+      "needsSignIn": "登入後即可領取透過邀請好友獲得的免費月份。",
+      "none": "您目前沒有可領取的免費月份。",
+      "rewardDays": "${days} 天免費",
+      "ready": "可領取",
+      "finish": "完成領取",
+      "granted": "將在下次續訂時生效",
+      "processing": "處理中",
+      "claim": "領取",
+      "appliesAtRenewal": "您的免費月份將在下次續訂時生效。",
+      "activeNow": "您的免費月份現已生效。",
+      "inFlight": "您先前領取的免費月份仍在等待使用。",
+      "notAppStore": "免費月份需透過 App Store 訂閱領取。",
+      "productNotOffered": "此方案暫時無法領取免費月份，請聯絡客服。",
+      "unavailable": "目前無法領取免費月份，請稍後再試。",
+      "tooMany": "嘗試次數過多，請稍後再試。",
+      "unreachable": "無法連線至伺服器。如果您的訂閱已結束，請先重新訂閱，再領取免費月份。",
+      "accountMismatch": "此免費月份屬於另一個帳戶。請使用此裝置的帳戶登入。",
+      "failed": "發生問題，請再試一次。"
     }
   }
 }

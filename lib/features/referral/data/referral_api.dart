@@ -1,6 +1,7 @@
 import 'package:hiddify/features/auth/login/data/auth_api_client.dart';
 import 'package:hiddify/features/auth/login/data/session_token_store.dart';
 import 'package:hiddify/features/auth/login/model/auth_api_exception.dart';
+import 'package:hiddify/features/referral/model/referral_reward.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -43,6 +44,44 @@ enum AttachOutcome {
   failed,
 }
 
+/// Why the claim screen cannot go on (referral handover §8.3).
+enum ClaimProblem {
+  /// No session, or it lapsed (401, including REAUTH_REQUIRED).
+  needsSignIn,
+
+  /// The account host could not be reached (handover 13.3).
+  unreachable,
+
+  /// The reward moved on (404 REWARD_NOT_FOUND, 409 REWARD_NOT_CLAIMABLE):
+  /// load the list again.
+  refreshList,
+
+  /// 409 REWARD_IN_FLIGHT: another free month is claimed and not used yet.
+  inFlight,
+
+  /// 409 NOT_APP_STORE_SUBSCRIBER, or no App Store subscription on this
+  /// Apple ID to claim for.
+  notAppStoreSubscriber,
+
+  /// 400 PRODUCT_NOT_OFFERED: a store set-up gap for that product.
+  productNotOffered,
+
+  /// 503 APPLE_REWARDS_UNAVAILABLE, or another 5xx.
+  unavailable,
+
+  /// 429: ten claims an hour.
+  tooManyAttempts,
+
+  /// A 200 whose offer StoreKit could not use, or anything else.
+  failed,
+}
+
+/// `GET /api/public/account/referral`: the rewards, or why not.
+typedef RewardsAnswer = ({List<ReferralReward>? rewards, ClaimProblem? problem});
+
+/// `POST …/rewards/{id}/claim`: the signed offer, or why not.
+typedef ClaimAnswer = ({SignedOffer? offer, ClaimProblem? problem});
+
 /// The signed-in referral calls on the account API (`api.raynlabs.io`),
 /// DIRECT like every other account call.
 ///
@@ -75,6 +114,64 @@ class ReferralApi with InfraLogger {
       return outcome;
     }
   }
+
+  /// The rewards to show on the claim screen; only `rewards` is read. A 404
+  /// means the programme is off, which reads the same as none.
+  Future<RewardsAnswer> rewards() async {
+    final bearer = await _sessions.read();
+    if (bearer == null || bearer.isEmpty) return (rewards: null, problem: ClaimProblem.needsSignIn);
+    try {
+      final response = await _client.get('/api/public/account/referral', bearer: bearer);
+      return (rewards: ReferralReward.listFrom(response), problem: null);
+    } on AuthApiException catch (e) {
+      if (e.status == 404 && !e.isUnreachable) return (rewards: const <ReferralReward>[], problem: null);
+      final problem = claimProblemFor(e);
+      loggy.info("referral rewards answered ${e.status} (${problem.name})");
+      return (rewards: null, problem: problem);
+    }
+  }
+
+  /// Claims [rewardId] for [productId] and returns the signed offer, checked.
+  /// The offer is never logged; the reward id is, because that and the time
+  /// are what the backend asks for when StoreKit refuses one.
+  Future<ClaimAnswer> claim({required int rewardId, required String productId}) async {
+    final bearer = await _sessions.read();
+    if (bearer == null || bearer.isEmpty) return (offer: null, problem: ClaimProblem.needsSignIn);
+    try {
+      final response = await _client.post('/api/public/account/referral/rewards/$rewardId/claim', {
+        'product_id': productId,
+      }, bearer: bearer);
+      final offer = SignedOffer.fromJson(response);
+      if (offer == null) {
+        loggy.warning("claim for reward $rewardId answered with an offer StoreKit could not use");
+        return (offer: null, problem: ClaimProblem.failed);
+      }
+      return (offer: offer, problem: null);
+    } on AuthApiException catch (e) {
+      final problem = claimProblemFor(e);
+      loggy.info("claim for reward $rewardId answered ${e.status} (${problem.name})");
+      if (problem == ClaimProblem.productNotOffered) {
+        loggy.warning("the backend offers no referral free month for product $productId");
+      }
+      return (offer: null, problem: problem);
+    }
+  }
+}
+
+/// §8.3's table.
+ClaimProblem claimProblemFor(AuthApiException e) {
+  if (e.isUnreachable) return ClaimProblem.unreachable;
+  return switch ((e.status, e.code)) {
+    (401, _) => ClaimProblem.needsSignIn,
+    (404, _) => ClaimProblem.refreshList,
+    (409, 'REWARD_NOT_CLAIMABLE') => ClaimProblem.refreshList,
+    (409, 'REWARD_IN_FLIGHT') => ClaimProblem.inFlight,
+    (409, 'NOT_APP_STORE_SUBSCRIBER') => ClaimProblem.notAppStoreSubscriber,
+    (400, 'PRODUCT_NOT_OFFERED') => ClaimProblem.productNotOffered,
+    (429, _) => ClaimProblem.tooManyAttempts,
+    (final status, _) when status >= 500 => ClaimProblem.unavailable,
+    _ => ClaimProblem.failed,
+  };
 }
 
 /// §6.2's table.

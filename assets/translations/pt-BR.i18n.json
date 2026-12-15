@@ -514,6 +514,29 @@
       "unreachable": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente.",
       "unavailable": "Os códigos de convite não estão disponíveis no momento.",
       "failed": "Algo deu errado. Tente novamente."
+    },
+    "claim": {
+      "settingsRow": "Resgatar um mês grátis",
+      "settingsRowHint": "Pelos amigos que assinaram com seu código de convite",
+      "title": "Resgatar um mês grátis",
+      "needsSignIn": "Entre para resgatar os meses grátis que você ganhou convidando amigos.",
+      "none": "Você não tem meses grátis para resgatar agora.",
+      "rewardDays": "${days} dias grátis",
+      "ready": "Pronto para resgatar",
+      "finish": "Concluir resgate",
+      "granted": "Vale na sua próxima renovação",
+      "processing": "Processando",
+      "claim": "Resgatar",
+      "appliesAtRenewal": "Seu mês grátis vale na sua próxima renovação.",
+      "activeNow": "Seu mês grátis já está ativo.",
+      "inFlight": "Seu mês grátis anterior ainda está aguardando uso.",
+      "notAppStore": "Os meses grátis são resgatados com uma assinatura da App Store.",
+      "productNotOffered": "Este plano ainda não aceita um mês grátis. Entre em contato com o suporte.",
+      "unavailable": "Não é possível resgatar meses grátis agora. Tente novamente mais tarde.",
+      "tooMany": "Muitas tentativas. Tente novamente mais tarde.",
+      "unreachable": "Não foi possível acessar o servidor. Se sua assinatura terminou, assine novamente primeiro e depois resgate seu mês grátis.",
+      "accountMismatch": "Este mês grátis pertence a outra conta. Entre com a conta usada neste dispositivo.",
+      "failed": "Algo deu errado. Tente novamente."
     }
   }
 }

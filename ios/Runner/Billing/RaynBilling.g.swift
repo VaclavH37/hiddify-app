@@ -317,6 +317,106 @@ struct LaunchResult: Hashable {
   }
 }
 
+/// The App Store subscription this Apple ID holds, or last held, in the
+/// subscription group. Apple only; Play answers "none".
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct RaynSubscriptionStatus: Hashable {
+  /// The product the subscription renews to (renewal info's auto-renew
+  /// preference), else the product of its latest transaction. Null when this
+  /// Apple ID has never subscribed in the group. A referral free month is
+  /// claimed for this product: claiming for another one would turn into a
+  /// plan change at renewal (referral handover §8.2, step 3).
+  var productId: String? = nil
+  /// Whether the subscription is in force now (subscribed, or in its grace
+  /// period). A free month claimed while it is applies at the next renewal;
+  /// one claimed after it lapsed starts now.
+  var active: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> RaynSubscriptionStatus? {
+    let productId: String? = nilOrValue(pigeonVar_list[0])
+    let active = pigeonVar_list[1] as! Bool
+
+    return RaynSubscriptionStatus(
+      productId: productId,
+      active: active
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      productId,
+      active,
+    ]
+  }
+  static func == (lhs: RaynSubscriptionStatus, rhs: RaynSubscriptionStatus) -> Bool {
+    return deepEqualsRaynBilling(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashRaynBilling(value: toList(), hasher: &hasher)
+  }
+}
+
+/// A promotional offer the backend signed for a referral free month
+/// (referral handover §8.2, step 4), passed to StoreKit exactly as received.
+/// Lives in memory for one purchase only: the nonce is single use.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct RaynPromotionalOffer: Hashable {
+  /// The product to buy, the one the claim was made for.
+  var productId: String
+  /// The offer's id in App Store Connect; one per product, never hard-coded.
+  var offerId: String
+  /// The id of the key the backend signed with.
+  var keyId: String
+  /// Lowercase UUID, single use.
+  var nonce: String
+  /// Base64 of a DER ECDSA signature.
+  var signature: String
+  /// When it was signed, unix milliseconds.
+  var timestampMs: Int64
+  /// The account's id as a lowercase UUID, bound to the purchase.
+  var appAccountToken: String
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> RaynPromotionalOffer? {
+    let productId = pigeonVar_list[0] as! String
+    let offerId = pigeonVar_list[1] as! String
+    let keyId = pigeonVar_list[2] as! String
+    let nonce = pigeonVar_list[3] as! String
+    let signature = pigeonVar_list[4] as! String
+    let timestampMs = pigeonVar_list[5] as! Int64
+    let appAccountToken = pigeonVar_list[6] as! String
+
+    return RaynPromotionalOffer(
+      productId: productId,
+      offerId: offerId,
+      keyId: keyId,
+      nonce: nonce,
+      signature: signature,
+      timestampMs: timestampMs,
+      appAccountToken: appAccountToken
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      productId,
+      offerId,
+      keyId,
+      nonce,
+      signature,
+      timestampMs,
+      appAccountToken,
+    ]
+  }
+  static func == (lhs: RaynPromotionalOffer, rhs: RaynPromotionalOffer) -> Bool {
+    return deepEqualsRaynBilling(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashRaynBilling(value: toList(), hasher: &hasher)
+  }
+}
+
 private class RaynBillingPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -338,6 +438,10 @@ private class RaynBillingPigeonCodecReader: FlutterStandardReader {
       return RaynPurchase.fromList(self.readValue() as! [Any?])
     case 133:
       return LaunchResult.fromList(self.readValue() as! [Any?])
+    case 134:
+      return RaynSubscriptionStatus.fromList(self.readValue() as! [Any?])
+    case 135:
+      return RaynPromotionalOffer.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -360,6 +464,12 @@ private class RaynBillingPigeonCodecWriter: FlutterStandardWriter {
       super.writeValue(value.toList())
     } else if let value = value as? LaunchResult {
       super.writeByte(133)
+      super.writeValue(value.toList())
+    } else if let value = value as? RaynSubscriptionStatus {
+      super.writeByte(134)
+      super.writeValue(value.toList())
+    } else if let value = value as? RaynPromotionalOffer {
+      super.writeByte(135)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -424,6 +534,15 @@ protocol RaynBilling {
   /// coming back at the next launch. Play never acknowledges locally, so its
   /// implementation is a deliberate no-op.
   func finishSubscription(originalId: String, completion: @escaping (Result<Void, Error>) -> Void)
+  /// The App Store subscription in the group [productId] names (expanded as
+  /// in [queryOffers]). Play has no use for it and answers "none".
+  func currentSubscription(productId: String, completion: @escaping (Result<RaynSubscriptionStatus, Error>) -> Void)
+  /// Buy [offer]'s product with the backend-signed promotional offer, bound to
+  /// the account. Apple only; Play answers FEATURE_NOT_SUPPORTED (-2). Like
+  /// [launchPurchase] it reports only whether the sheet opened; the purchase
+  /// arrives through [RaynBillingEvents] and is verified and finished like any
+  /// other.
+  func launchPromotionalPurchase(offer: RaynPromotionalOffer) throws -> LaunchResult
   /// Tear down the store connection (e.g. on logout / app dispose).
   func endConnection() throws
 }
@@ -548,6 +667,45 @@ class RaynBillingSetup {
       }
     } else {
       finishSubscriptionChannel.setMessageHandler(nil)
+    }
+    /// The App Store subscription in the group [productId] names (expanded as
+    /// in [queryOffers]). Play has no use for it and answers "none".
+    let currentSubscriptionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rayn.RaynBilling.currentSubscription\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      currentSubscriptionChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let productIdArg = args[0] as! String
+        api.currentSubscription(productId: productIdArg) { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      currentSubscriptionChannel.setMessageHandler(nil)
+    }
+    /// Buy [offer]'s product with the backend-signed promotional offer, bound to
+    /// the account. Apple only; Play answers FEATURE_NOT_SUPPORTED (-2). Like
+    /// [launchPurchase] it reports only whether the sheet opened; the purchase
+    /// arrives through [RaynBillingEvents] and is verified and finished like any
+    /// other.
+    let launchPromotionalPurchaseChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rayn.RaynBilling.launchPromotionalPurchase\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      launchPromotionalPurchaseChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let offerArg = args[0] as! RaynPromotionalOffer
+        do {
+          let result = try api.launchPromotionalPurchase(offer: offerArg)
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      launchPromotionalPurchaseChannel.setMessageHandler(nil)
     }
     /// Tear down the store connection (e.g. on logout / app dispose).
     let endConnectionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rayn.RaynBilling.endConnection\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

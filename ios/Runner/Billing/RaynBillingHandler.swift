@@ -229,6 +229,90 @@ public class RaynBillingHandler: NSObject, FlutterPlugin, RaynBilling {
         }
     }
 
+    // MARK: - Referral free months (referral handover §8)
+
+    /// The subscription this Apple ID holds, or last held, in the group.
+    ///
+    /// The product is the renewal info's auto-renew preference, which is what
+    /// the subscription renews to, else the product of the latest transaction.
+    /// A family-shared entitlement is skipped: it belongs to the organiser, and
+    /// its purchases can never carry this account's token.
+    func currentSubscription(productId: String, completion: @escaping (Result<RaynSubscriptionStatus, Error>) -> Void) {
+        let ids = Self.basePlanIds.map { "\(productId)_\($0)" }
+        Task {
+            var renewsTo: String?
+            var active = false
+
+            if let products = try? await Product.products(for: Set(ids)),
+               let subscription = products.first(where: { $0.subscription != nil })?.subscription,
+               let statuses = try? await subscription.status {
+                for status in statuses {
+                    guard case .verified(let transaction) = status.transaction,
+                          transaction.ownershipType != .familyShared else { continue }
+                    if status.state == .subscribed || status.state == .inGracePeriod { active = true }
+                    if renewsTo == nil, case .verified(let renewal) = status.renewalInfo {
+                        renewsTo = renewal.autoRenewPreference ?? transaction.productID
+                    }
+                    if renewsTo == nil { renewsTo = transaction.productID }
+                }
+            }
+
+            if renewsTo == nil {
+                var latest: Transaction?
+                for id in ids {
+                    guard let result = await Transaction.latest(for: id),
+                          case .verified(let transaction) = result,
+                          transaction.ownershipType != .familyShared else { continue }
+                    if latest == nil || transaction.purchaseDate > latest!.purchaseDate { latest = transaction }
+                }
+                renewsTo = latest?.productID
+            }
+
+            let answer = RaynSubscriptionStatus(productId: renewsTo, active: active)
+            self.onMain { completion(.success(answer)) }
+        }
+    }
+
+    /// Buys the product with the backend-signed promotional offer, exactly as
+    /// received, bound to the account. The purchase comes back through
+    /// RaynBillingEvents like any other: verified by the backend, then finished
+    /// by Dart. The offer itself is never logged or kept.
+    func launchPromotionalPurchase(offer: RaynPromotionalOffer) throws -> LaunchResult {
+        guard let signature = Data(base64Encoded: offer.signature),
+              let nonce = UUID(uuidString: offer.nonce),
+              let accountToken = UUID(uuidString: offer.appAccountToken) else {
+            NSLog("[RaynBilling] promotional offer is malformed; not purchasing")
+            return LaunchResult(responseCode: ResponseCode.error, debugMessage: "malformed promotional offer")
+        }
+        let options: Set<Product.PurchaseOption> = [
+            .promotionalOffer(
+                offerID: offer.offerId,
+                keyID: offer.keyId,
+                nonce: nonce,
+                signature: signature,
+                timestamp: Int(offer.timestampMs)
+            ),
+            .appAccountToken(accountToken),
+        ]
+        // The paywall may not have run in this launch, so the product may not
+        // be cached; then it is fetched first.
+        let cached = productIndex[offer.productId]
+        let productId = offer.productId
+        Task {
+            var product = cached
+            if product == nil {
+                product = try? await Product.products(for: [productId]).first
+            }
+            guard let product else {
+                NSLog("[RaynBilling] promotional offer: product not found")
+                self.emit([], ResponseCode.error)
+                return
+            }
+            await self.purchase(product, options: options)
+        }
+        return LaunchResult(responseCode: ResponseCode.ok)
+    }
+
     func endConnection() throws {
         updatesTask?.cancel()
         updatesTask = nil

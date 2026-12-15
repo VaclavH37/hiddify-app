@@ -514,6 +514,29 @@
       "unreachable": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
       "unavailable": "Les codes d'invitation ne sont pas disponibles pour le moment.",
       "failed": "Une erreur s'est produite. Veuillez réessayer."
+    },
+    "claim": {
+      "settingsRow": "Obtenir un mois gratuit",
+      "settingsRowHint": "Pour les amis abonnés avec votre code d'invitation",
+      "title": "Obtenir un mois gratuit",
+      "needsSignIn": "Connectez-vous pour obtenir les mois gratuits gagnés en invitant vos amis.",
+      "none": "Vous n'avez aucun mois gratuit à obtenir pour le moment.",
+      "rewardDays": "${days} jours gratuits",
+      "ready": "Prêt à être obtenu",
+      "finish": "Terminer l'obtention",
+      "granted": "S'applique à votre prochain renouvellement",
+      "processing": "En cours",
+      "claim": "Obtenir",
+      "appliesAtRenewal": "Votre mois gratuit s'appliquera à votre prochain renouvellement.",
+      "activeNow": "Votre mois gratuit est actif.",
+      "inFlight": "Votre précédent mois gratuit n'a pas encore été utilisé.",
+      "notAppStore": "Les mois gratuits s'obtiennent avec un abonnement App Store.",
+      "productNotOffered": "Ce forfait ne peut pas encore recevoir de mois gratuit. Contactez l'assistance.",
+      "unavailable": "Les mois gratuits ne peuvent pas être obtenus pour le moment. Réessayez plus tard.",
+      "tooMany": "Trop de tentatives. Réessayez plus tard.",
+      "unreachable": "Impossible de joindre le serveur. Si votre abonnement a pris fin, réabonnez-vous d'abord, puis obtenez votre mois gratuit.",
+      "accountMismatch": "Ce mois gratuit appartient à un autre compte. Connectez-vous avec le compte utilisé sur cet appareil.",
+      "failed": "Une erreur s'est produite. Veuillez réessayer."
     }
   }
 }

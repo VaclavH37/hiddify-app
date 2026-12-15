@@ -228,6 +228,16 @@ class RaynBillingHandler : FlutterPlugin, RaynBilling {
         callback(Result.success(Unit))
     }
 
+    // Referral free months are App Store only: on Play the backend defers the
+    // next payment itself (referral handover §9), so there is nothing to claim.
+
+    override fun currentSubscription(productId: String, callback: (Result<RaynSubscriptionStatus>) -> Unit) {
+        callback(Result.success(RaynSubscriptionStatus(productId = null, active = false)))
+    }
+
+    override fun launchPromotionalPurchase(offer: RaynPromotionalOffer): LaunchResult =
+        LaunchResult(BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED.toLong(), "promotional offers are App Store only")
+
     override fun endConnection() {
         billingClient?.endConnection()
         billingClient = null

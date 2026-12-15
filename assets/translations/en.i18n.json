@@ -514,6 +514,29 @@
       "unreachable": "Can't reach the server. Check your connection and try again.",
       "unavailable": "Invite codes aren't available right now.",
       "failed": "Something went wrong. Please try again."
+    },
+    "claim": {
+      "settingsRow": "Claim a free month",
+      "settingsRowHint": "For friends who subscribed with your invite code",
+      "title": "Claim a free month",
+      "needsSignIn": "Sign in to claim the free months you've earned by inviting friends.",
+      "none": "You have no free months to claim right now.",
+      "rewardDays": "${days} free days",
+      "ready": "Ready to claim",
+      "finish": "Finish claiming",
+      "granted": "Applies at your next renewal",
+      "processing": "Processing",
+      "claim": "Claim",
+      "appliesAtRenewal": "Your free month applies at your next renewal.",
+      "activeNow": "Your free month is active now.",
+      "inFlight": "Your previous free month is still waiting to be used.",
+      "notAppStore": "Free months are claimed with an App Store subscription.",
+      "productNotOffered": "This plan can't take a free month yet. Please contact support.",
+      "unavailable": "Free months can't be claimed right now. Try again later.",
+      "tooMany": "Too many attempts. Try again later.",
+      "unreachable": "Can't reach the server. If your subscription has ended, resubscribe first, then claim your free month.",
+      "accountMismatch": "This free month belongs to a different account. Sign in with the account this device uses.",
+      "failed": "Something went wrong. Please try again."
     }
   }
 }

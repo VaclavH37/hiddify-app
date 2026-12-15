@@ -150,6 +150,60 @@ class LaunchResult {
   final String? debugMessage;
 }
 
+/// The App Store subscription this Apple ID holds, or last held, in the
+/// subscription group. Apple only; Play answers "none".
+class RaynSubscriptionStatus {
+  RaynSubscriptionStatus({this.productId, required this.active});
+
+  /// The product the subscription renews to (renewal info's auto-renew
+  /// preference), else the product of its latest transaction. Null when this
+  /// Apple ID has never subscribed in the group. A referral free month is
+  /// claimed for this product: claiming for another one would turn into a
+  /// plan change at renewal (referral handover §8.2, step 3).
+  final String? productId;
+
+  /// Whether the subscription is in force now (subscribed, or in its grace
+  /// period). A free month claimed while it is applies at the next renewal;
+  /// one claimed after it lapsed starts now.
+  final bool active;
+}
+
+/// A promotional offer the backend signed for a referral free month
+/// (referral handover §8.2, step 4), passed to StoreKit exactly as received.
+/// Lives in memory for one purchase only: the nonce is single use.
+class RaynPromotionalOffer {
+  RaynPromotionalOffer({
+    required this.productId,
+    required this.offerId,
+    required this.keyId,
+    required this.nonce,
+    required this.signature,
+    required this.timestampMs,
+    required this.appAccountToken,
+  });
+
+  /// The product to buy, the one the claim was made for.
+  final String productId;
+
+  /// The offer's id in App Store Connect; one per product, never hard-coded.
+  final String offerId;
+
+  /// The id of the key the backend signed with.
+  final String keyId;
+
+  /// Lowercase UUID, single use.
+  final String nonce;
+
+  /// Base64 of a DER ECDSA signature.
+  final String signature;
+
+  /// When it was signed, unix milliseconds.
+  final int timestampMs;
+
+  /// The account's id as a lowercase UUID, bound to the purchase.
+  final String appAccountToken;
+}
+
 /// Dart -> Kotlin. Calls we initiate against the BillingClient.
 @HostApi()
 abstract class RaynBilling {
@@ -199,6 +253,18 @@ abstract class RaynBilling {
   /// implementation is a deliberate no-op.
   @async
   void finishSubscription(String originalId);
+
+  /// The App Store subscription in the group [productId] names (expanded as
+  /// in [queryOffers]). Play has no use for it and answers "none".
+  @async
+  RaynSubscriptionStatus currentSubscription(String productId);
+
+  /// Buy [offer]'s product with the backend-signed promotional offer, bound to
+  /// the account. Apple only; Play answers FEATURE_NOT_SUPPORTED (-2). Like
+  /// [launchPurchase] it reports only whether the sheet opened; the purchase
+  /// arrives through [RaynBillingEvents] and is verified and finished like any
+  /// other.
+  LaunchResult launchPromotionalPurchase(RaynPromotionalOffer offer);
 
   /// Tear down the store connection (e.g. on logout / app dispose).
   void endConnection();

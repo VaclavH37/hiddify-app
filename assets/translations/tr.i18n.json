@@ -514,6 +514,29 @@
       "unreachable": "Sunucuya ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
       "unavailable": "Davet kodları şu anda kullanılamıyor.",
       "failed": "Bir sorun oluştu. Lütfen tekrar deneyin."
+    },
+    "claim": {
+      "settingsRow": "Bir ay ücretsiz alın",
+      "settingsRowHint": "Davet kodunuzla abone olan arkadaşlarınız için",
+      "title": "Bir ay ücretsiz alın",
+      "needsSignIn": "Arkadaşlarınızı davet ederek kazandığınız ücretsiz ayları almak için oturum açın.",
+      "none": "Şu anda alınabilecek ücretsiz ayınız yok.",
+      "rewardDays": "${days} gün ücretsiz",
+      "ready": "Alınmaya hazır",
+      "finish": "Almayı tamamlayın",
+      "granted": "Bir sonraki yenilemede uygulanır",
+      "processing": "İşleniyor",
+      "claim": "Al",
+      "appliesAtRenewal": "Ücretsiz ayınız bir sonraki yenilemede uygulanacak.",
+      "activeNow": "Ücretsiz ayınız şimdi etkin.",
+      "inFlight": "Önceki ücretsiz ayınız hâlâ kullanılmayı bekliyor.",
+      "notAppStore": "Ücretsiz aylar App Store aboneliğiyle alınır.",
+      "productNotOffered": "Bu plana henüz ücretsiz ay eklenemiyor. Lütfen destekle iletişime geçin.",
+      "unavailable": "Şu anda ücretsiz ay alınamıyor. Daha sonra tekrar deneyin.",
+      "tooMany": "Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.",
+      "unreachable": "Sunucuya ulaşılamıyor. Aboneliğiniz sona erdiyse önce yeniden abone olun, ardından ücretsiz ayınızı alın.",
+      "accountMismatch": "Bu ücretsiz ay başka bir hesaba ait. Bu cihazın kullandığı hesapla oturum açın.",
+      "failed": "Bir sorun oluştu. Lütfen tekrar deneyin."
     }
   }
 }

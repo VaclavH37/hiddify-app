@@ -299,6 +299,113 @@ data class LaunchResult (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/**
+ * The App Store subscription this Apple ID holds, or last held, in the
+ * subscription group. Apple only; Play answers "none".
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class RaynSubscriptionStatus (
+  /**
+   * The product the subscription renews to (renewal info's auto-renew
+   * preference), else the product of its latest transaction. Null when this
+   * Apple ID has never subscribed in the group. A referral free month is
+   * claimed for this product: claiming for another one would turn into a
+   * plan change at renewal (referral handover §8.2, step 3).
+   */
+  val productId: String? = null,
+  /**
+   * Whether the subscription is in force now (subscribed, or in its grace
+   * period). A free month claimed while it is applies at the next renewal;
+   * one claimed after it lapsed starts now.
+   */
+  val active: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): RaynSubscriptionStatus {
+      val productId = pigeonVar_list[0] as String?
+      val active = pigeonVar_list[1] as Boolean
+      return RaynSubscriptionStatus(productId, active)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      productId,
+      active,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is RaynSubscriptionStatus) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return RaynBillingPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/**
+ * A promotional offer the backend signed for a referral free month
+ * (referral handover §8.2, step 4), passed to StoreKit exactly as received.
+ * Lives in memory for one purchase only: the nonce is single use.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class RaynPromotionalOffer (
+  /** The product to buy, the one the claim was made for. */
+  val productId: String,
+  /** The offer's id in App Store Connect; one per product, never hard-coded. */
+  val offerId: String,
+  /** The id of the key the backend signed with. */
+  val keyId: String,
+  /** Lowercase UUID, single use. */
+  val nonce: String,
+  /** Base64 of a DER ECDSA signature. */
+  val signature: String,
+  /** When it was signed, unix milliseconds. */
+  val timestampMs: Long,
+  /** The account's id as a lowercase UUID, bound to the purchase. */
+  val appAccountToken: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): RaynPromotionalOffer {
+      val productId = pigeonVar_list[0] as String
+      val offerId = pigeonVar_list[1] as String
+      val keyId = pigeonVar_list[2] as String
+      val nonce = pigeonVar_list[3] as String
+      val signature = pigeonVar_list[4] as String
+      val timestampMs = pigeonVar_list[5] as Long
+      val appAccountToken = pigeonVar_list[6] as String
+      return RaynPromotionalOffer(productId, offerId, keyId, nonce, signature, timestampMs, appAccountToken)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      productId,
+      offerId,
+      keyId,
+      nonce,
+      signature,
+      timestampMs,
+      appAccountToken,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is RaynPromotionalOffer) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return RaynBillingPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class RaynBillingPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -327,6 +434,16 @@ private open class RaynBillingPigeonCodec : StandardMessageCodec() {
           LaunchResult.fromList(it)
         }
       }
+      134.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          RaynSubscriptionStatus.fromList(it)
+        }
+      }
+      135.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          RaynPromotionalOffer.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -350,6 +467,14 @@ private open class RaynBillingPigeonCodec : StandardMessageCodec() {
       }
       is LaunchResult -> {
         stream.write(133)
+        writeValue(stream, value.toList())
+      }
+      is RaynSubscriptionStatus -> {
+        stream.write(134)
+        writeValue(stream, value.toList())
+      }
+      is RaynPromotionalOffer -> {
+        stream.write(135)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -410,6 +535,19 @@ interface RaynBilling {
    * implementation is a deliberate no-op.
    */
   fun finishSubscription(originalId: String, callback: (Result<Unit>) -> Unit)
+  /**
+   * The App Store subscription in the group [productId] names (expanded as
+   * in [queryOffers]). Play has no use for it and answers "none".
+   */
+  fun currentSubscription(productId: String, callback: (Result<RaynSubscriptionStatus>) -> Unit)
+  /**
+   * Buy [offer]'s product with the backend-signed promotional offer, bound to
+   * the account. Apple only; Play answers FEATURE_NOT_SUPPORTED (-2). Like
+   * [launchPurchase] it reports only whether the sheet opened; the purchase
+   * arrives through [RaynBillingEvents] and is verified and finished like any
+   * other.
+   */
+  fun launchPromotionalPurchase(offer: RaynPromotionalOffer): LaunchResult
   /** Tear down the store connection (e.g. on logout / app dispose). */
   fun endConnection()
 
@@ -512,6 +650,43 @@ interface RaynBilling {
                 reply.reply(RaynBillingPigeonUtils.wrapResult(null))
               }
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.rayn.RaynBilling.currentSubscription$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val productIdArg = args[0] as String
+            api.currentSubscription(productIdArg) { result: Result<RaynSubscriptionStatus> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(RaynBillingPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(RaynBillingPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.rayn.RaynBilling.launchPromotionalPurchase$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val offerArg = args[0] as RaynPromotionalOffer
+            val wrapped: List<Any?> = try {
+              listOf(api.launchPromotionalPurchase(offerArg))
+            } catch (exception: Throwable) {
+              RaynBillingPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

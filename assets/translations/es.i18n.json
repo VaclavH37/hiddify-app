@@ -514,6 +514,29 @@
       "unreachable": "No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
       "unavailable": "Los códigos de invitación no están disponibles en este momento.",
       "failed": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "claim": {
+      "settingsRow": "Reclama un mes gratis",
+      "settingsRowHint": "Por los amigos que se suscribieron con tu código",
+      "title": "Reclama un mes gratis",
+      "needsSignIn": "Inicia sesión para reclamar los meses gratis que has ganado invitando a amigos.",
+      "none": "No tienes meses gratis para reclamar ahora mismo.",
+      "rewardDays": "${days} días gratis",
+      "ready": "Listo para reclamar",
+      "finish": "Termina de reclamar",
+      "granted": "Se aplica en tu próxima renovación",
+      "processing": "En proceso",
+      "claim": "Reclamar",
+      "appliesAtRenewal": "Tu mes gratis se aplicará en tu próxima renovación.",
+      "activeNow": "Tu mes gratis ya está activo.",
+      "inFlight": "Tu mes gratis anterior todavía está pendiente de usarse.",
+      "notAppStore": "Los meses gratis se reclaman con una suscripción de App Store.",
+      "productNotOffered": "Este plan todavía no admite un mes gratis. Ponte en contacto con soporte.",
+      "unavailable": "Ahora no se pueden reclamar meses gratis. Inténtalo más tarde.",
+      "tooMany": "Demasiados intentos. Inténtalo más tarde.",
+      "unreachable": "No se puede conectar con el servidor. Si tu suscripción ha terminado, vuelve a suscribirte primero y después reclama tu mes gratis.",
+      "accountMismatch": "Este mes gratis pertenece a otra cuenta. Inicia sesión con la cuenta que usa este dispositivo.",
+      "failed": "Algo salió mal. Inténtalo de nuevo."
     }
   }
 }

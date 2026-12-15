@@ -514,6 +514,29 @@
       "unreachable": "无法连接服务器，请检查网络后重试。",
       "unavailable": "邀请码暂时不可用。",
       "failed": "出了点问题，请重试。"
+    },
+    "claim": {
+      "settingsRow": "领取一个月免费使用",
+      "settingsRowHint": "因好友使用您的邀请码订阅而获得",
+      "title": "领取一个月免费使用",
+      "needsSignIn": "登录后即可领取通过邀请好友获得的免费月份。",
+      "none": "您目前没有可领取的免费月份。",
+      "rewardDays": "${days} 天免费",
+      "ready": "可领取",
+      "finish": "完成领取",
+      "granted": "将在下次续订时生效",
+      "processing": "处理中",
+      "claim": "领取",
+      "appliesAtRenewal": "您的免费月份将在下次续订时生效。",
+      "activeNow": "您的免费月份现已生效。",
+      "inFlight": "您之前领取的免费月份仍在等待使用。",
+      "notAppStore": "免费月份需通过 App Store 订阅领取。",
+      "productNotOffered": "此套餐暂时无法领取免费月份，请联系客服。",
+      "unavailable": "目前无法领取免费月份，请稍后再试。",
+      "tooMany": "尝试次数过多，请稍后再试。",
+      "unreachable": "无法连接服务器。如果您的订阅已结束，请先重新订阅，再领取免费月份。",
+      "accountMismatch": "此免费月份属于另一个账户。请使用此设备的账户登录。",
+      "failed": "出了点问题，请重试。"
     }
   }
 }

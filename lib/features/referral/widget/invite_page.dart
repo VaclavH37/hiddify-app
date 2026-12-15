@@ -92,6 +92,14 @@ class InvitePage extends ConsumerWidget {
         icon: const Icon(Icons.content_copy_rounded),
         label: Text(t.referral.copyCode),
       ),
+      // The claim lives in Settings too; this is the way there from here.
+      if (PlatformUtils.isIOS) ...[
+        const Gap(RaynSpacing.md),
+        TextButton(
+          onPressed: () => context.go(context.namedLocation('claim')),
+          child: Text(t.referral.claim.settingsRow),
+        ),
+      ],
       // Named, never linked. On iOS not even named: the account page offers
       // web payment, and the app already keeps prose pointing at it off iOS
       // (AuthUnreachableHelp, guideline 3.1.1). The reward emails link there.

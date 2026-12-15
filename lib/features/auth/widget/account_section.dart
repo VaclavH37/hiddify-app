@@ -120,6 +120,19 @@ class AccountSection extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.go(context.namedLocation('invite')),
               ),
+            // Claim a free month — iOS only, and always here, whatever the
+            // invite code: a referrer whose plan lapsed gets no code but may
+            // still have a month to claim, and claiming is how they come back
+            // with it (referral handover §8.1). Play rewards need no claim.
+            if (PlatformUtils.isIOS)
+              RaynSettingsTile(
+                leading: Icons.redeem_rounded,
+                title: t.referral.claim.settingsRow,
+                subtitle: t.referral.claim.settingsRowHint,
+                enabled: !logoutLoading,
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.go(context.namedLocation('claim')),
+              ),
             // Offer converting a plan that does not renew itself — a legacy
             // web-paid one, or a backend trial — to an auto-renewing store
             // subscription. Hidden once the provider is already store-managed:

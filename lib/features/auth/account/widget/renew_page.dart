@@ -106,6 +106,15 @@ class RenewPage extends HookConsumerWidget {
             stillBlockedCopy: t.auth.renew.stillExpired,
             onPressed: checkAgain,
           ),
+          // A lapsed App Store referrer may have a free month waiting, and
+          // claiming it is a way back in (referral handover §2.1, §8.1).
+          if (PlatformUtils.isIOS) ...[
+            const Gap(RaynSpacing.sm),
+            TextButton(
+              onPressed: () => context.go(context.namedLocation('claim')),
+              child: Text(t.referral.claim.settingsRow),
+            ),
+          ],
           const Gap(RaynSpacing.xl),
           _LogOut(t: t),
         ],

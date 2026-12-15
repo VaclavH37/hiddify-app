@@ -13,6 +13,7 @@ import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/referral/model/referral_reward.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hiddify/utils/link_parsers.dart';
 import 'package:hiddify/utils/rayn_token.dart';
@@ -104,6 +105,22 @@ enum IapPurchaseOutcome {
   /// subscription had ended, and the account is waiting on a web payment to
   /// settle. Nothing was granted; never "activating".
   accountPending,
+}
+
+/// What happened when a referral free month was put to StoreKit.
+enum ClaimLaunch {
+  /// The purchase sheet opened; the result arrives on [IapService.outcomes].
+  opened,
+
+  /// The offer is bound to an account other than the signed-in one. Nothing
+  /// was bought.
+  accountMismatch,
+
+  /// StoreKit could not start the purchase.
+  failed,
+
+  /// Not an App Store build.
+  unsupported,
 }
 
 /// Which store's backend contract this build talks to.
@@ -228,6 +245,46 @@ class IapService with InfraLogger implements RaynBillingEvents {
     if (!_supported) return null;
     final userId = await _sessionStore.readUserId();
     return _billing.launchPurchase(offer.offerToken, userId ?? '');
+  }
+
+  /// The App Store subscription this Apple ID holds or last held, for claiming
+  /// a referral free month. Null where there is no App Store.
+  Future<RaynSubscriptionStatus?> currentSubscription() async {
+    if (!_supported || _store != IapStore.appStore) return null;
+    return _billing.currentSubscription(Constants.iapProductId);
+  }
+
+  /// Buys a referral free month with the backend's signed offer
+  /// (referral handover §8.2, step 5). The purchase comes back like any other
+  /// and goes through the same verify, finish and import (step 6), so its
+  /// result arrives on [outcomes].
+  ///
+  /// The offer's account token must be the signed-in account's id: a
+  /// purchase bound to another account would land on that account. A mismatch
+  /// is refused before StoreKit sees anything.
+  Future<ClaimLaunch> claimPurchase(SignedOffer offer) async {
+    if (!_supported || _store != IapStore.appStore) return ClaimLaunch.unsupported;
+    final userId = (await _sessionStore.readUserId())?.trim().toLowerCase();
+    if (userId == null || userId.isEmpty || userId != offer.appAccountToken.toLowerCase()) {
+      loggy.warning("refused a free-month offer for reward ${offer.rewardId}: not the signed-in account");
+      return ClaimLaunch.accountMismatch;
+    }
+    final launched = await _billing.launchPromotionalPurchase(
+      RaynPromotionalOffer(
+        productId: offer.productId,
+        offerId: offer.offerId,
+        keyId: offer.keyId,
+        nonce: offer.nonce,
+        signature: offer.signature,
+        timestampMs: offer.timestampMs,
+        appAccountToken: offer.appAccountToken,
+      ),
+    );
+    if (launched.responseCode != _BillingResponse.ok) {
+      loggy.warning("StoreKit did not start the free-month purchase for reward ${offer.rewardId}");
+      return ClaimLaunch.failed;
+    }
+    return ClaimLaunch.opened;
   }
 
   /// Restore Purchases: every subscription the store holds, settled or not,
