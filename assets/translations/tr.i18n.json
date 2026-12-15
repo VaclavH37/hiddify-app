@@ -480,5 +480,22 @@
         "pending": "Bu hesap henüz etkin değil. Birkaç dakika sonra tekrar kontrol edin."
       }
     }
+  },
+  "referral": {
+    "settingsRow": "Arkadaşlarınızı davet edin",
+    "settingsRowHint": "Bir arkadaşınız abone olduğunda bir ay ücretsiz kazanın",
+    "title": "Arkadaşlarınızı davet edin",
+    "howItWorks": "Arkadaşlarınızı Rayn VPN'e davet edin. Bir arkadaşınız abone olduğunda bir ay ücretsiz kazanırsınız.",
+    "codeLabel": "Davet kodunuz",
+    "copyCode": "Kodu kopyala",
+    "codeCopied": "Davet kodu kopyalandı",
+    "share": "Daveti paylaş",
+    "copyMessage": "Davet mesajını kopyala",
+    "messageCopied": "Davet mesajı kopyalandı",
+    "accountPointer": "Davetlerinizi ve ödüllerinizi raynlabs.io/account adresinde görebilirsiniz.",
+    "message": {
+      "opening": "Rayn VPN kullanıyorum. Davet kodumla kaydol: ${code}",
+      "or": "Ya da"
+    }
   }
 }

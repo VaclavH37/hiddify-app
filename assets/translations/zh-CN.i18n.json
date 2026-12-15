@@ -480,5 +480,22 @@
         "pending": "此账户尚未激活。请几分钟后再次检查。"
       }
     }
+  },
+  "referral": {
+    "settingsRow": "邀请好友",
+    "settingsRowHint": "好友订阅后，您可获得一个月免费使用",
+    "title": "邀请好友",
+    "howItWorks": "邀请好友使用 Rayn VPN。好友订阅后，您将获得一个月免费使用。",
+    "codeLabel": "您的邀请码",
+    "copyCode": "复制邀请码",
+    "codeCopied": "邀请码已复制",
+    "share": "分享邀请",
+    "copyMessage": "复制邀请信息",
+    "messageCopied": "邀请信息已复制",
+    "accountPointer": "在 raynlabs.io/account 查看您的邀请和奖励。",
+    "message": {
+      "opening": "我在用 Rayn VPN，注册时填写我的邀请码 ${code}",
+      "or": "或"
+    }
   }
 }

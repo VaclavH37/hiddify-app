@@ -480,5 +480,22 @@
       "invalidConfigOptions": "Invalid configuration options",
       "invalidConfig": "Invalid configuration"
     }
+  },
+  "referral": {
+    "settingsRow": "Invite friends",
+    "settingsRowHint": "Get a free month when a friend subscribes",
+    "title": "Invite friends",
+    "howItWorks": "Invite friends to Rayn VPN. When a friend subscribes, you get a free month.",
+    "codeLabel": "Your invite code",
+    "copyCode": "Copy code",
+    "codeCopied": "Invite code copied",
+    "share": "Share invite",
+    "copyMessage": "Copy invite message",
+    "messageCopied": "Invite message copied",
+    "accountPointer": "See your invites and rewards at raynlabs.io/account.",
+    "message": {
+      "opening": "I use Rayn VPN. Sign up with my invite code ${code}",
+      "or": "Or"
+    }
   }
 }

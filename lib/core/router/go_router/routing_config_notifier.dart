@@ -22,6 +22,7 @@ import 'package:hiddify/features/home/widget/home_page.dart';
 import 'package:hiddify/features/notifications/widget/notifications_inbox_page.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_page.dart';
+import 'package:hiddify/features/referral/widget/invite_page.dart';
 import 'package:hiddify/features/settings/overview/settings_page.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -140,7 +141,13 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                   // mounted after the user leaves it and swallows back presses
                   // meant for Home.
                   builder: (_, _) => FocusScope(node: branchesScope['settings'], child: const SettingsPage()),
-                  routes: <GoRoute>[GoRoute(name: 'about', path: '/about', builder: (_, _) => const AboutPage())],
+                  routes: <GoRoute>[
+                    GoRoute(name: 'about', path: '/about', builder: (_, _) => const AboutPage()),
+                    // Settings → Account → Invite friends. Reached only while the
+                    // middleware is sending an invite code; the page leaves when
+                    // it stops.
+                    GoRoute(name: 'invite', path: '/invite', builder: (_, _) => const InvitePage()),
+                  ],
                 ),
               ],
             ),

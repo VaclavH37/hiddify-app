@@ -139,6 +139,14 @@ abstract class Constants {
   /// queries Play by this id and the backend reads the authoritative product
   /// from Google — see IAP-CLIENT-INTEGRATION.md.
   static const iapProductId = "rayn_premium";
+
+  /// The two store listings, shared in invite messages so a friend can install
+  /// the app without opening the website. The app never opens them itself.
+  ///
+  /// The App Store id is the one the referral handover quotes; check it
+  /// against App Store Connect before release.
+  static const appStoreListingUrl = "https://apps.apple.com/app/id6798532578";
+  static const playStoreListingUrl = "https://play.google.com/store/apps/details?id=com.raynlabs.app";
 }
 
 abstract class AddProfileModalConst {

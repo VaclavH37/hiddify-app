@@ -21,6 +21,7 @@ import 'package:hiddify/features/profile/model/hub_tier.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
+import 'package:hiddify/features/referral/notifier/referral_notifier.dart';
 import 'package:hiddify/utils/date_time_formatter.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hiddify/utils/uri_utils.dart';
@@ -64,6 +65,9 @@ class AccountSection extends ConsumerWidget {
     // "Plan expiry: <date>" beside a lapsed plan would read as still valid.
     final account = ref.watch(accountStateNotifierProvider);
     final blocked = account.blocksConnect;
+    // Only while the middleware is sending an invite code; otherwise nothing,
+    // not a "subscribe to invite" line: the app cannot tell why it is absent.
+    final canInvite = ref.watch(visibleReferralProvider) != null;
     final subInfoLine = switch (account) {
       // A refund ends access before the paid period does; that day is the one
       // to show, never the future expiry.
@@ -107,6 +111,15 @@ class AccountSection extends ConsumerWidget {
                 onPressed: () => ref.read(foregroundProfilesUpdateNotifierProvider.notifier).trigger(announce: true),
               ),
             ),
+            if (canInvite)
+              RaynSettingsTile(
+                leading: Icons.card_giftcard_rounded,
+                title: t.referral.settingsRow,
+                subtitle: t.referral.settingsRowHint,
+                enabled: !logoutLoading,
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.go(context.namedLocation('invite')),
+              ),
             // Offer converting a plan that does not renew itself — a legacy
             // web-paid one, or a backend trial — to an auto-renewing store
             // subscription. Hidden once the provider is already store-managed:

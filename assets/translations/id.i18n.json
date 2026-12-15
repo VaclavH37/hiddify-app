@@ -480,5 +480,22 @@
         "pending": "Akun ini belum aktif. Periksa lagi dalam beberapa menit."
       }
     }
+  },
+  "referral": {
+    "settingsRow": "Undang teman",
+    "settingsRowHint": "Dapatkan satu bulan gratis saat teman berlangganan",
+    "title": "Undang teman",
+    "howItWorks": "Undang teman ke Rayn VPN. Saat teman berlangganan, Anda mendapatkan satu bulan gratis.",
+    "codeLabel": "Kode undangan Anda",
+    "copyCode": "Salin kode",
+    "codeCopied": "Kode undangan disalin",
+    "share": "Bagikan undangan",
+    "copyMessage": "Salin pesan undangan",
+    "messageCopied": "Pesan undangan disalin",
+    "accountPointer": "Lihat undangan dan hadiah Anda di raynlabs.io/account.",
+    "message": {
+      "opening": "Saya pakai Rayn VPN. Daftar dengan kode undangan saya ${code}",
+      "or": "Atau"
+    }
   }
 }

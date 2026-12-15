@@ -480,5 +480,22 @@
         "pending": "Esta conta ainda não está ativa. Verifique novamente em alguns minutos."
       }
     }
+  },
+  "referral": {
+    "settingsRow": "Convidar amigos",
+    "settingsRowHint": "Ganhe um mês grátis quando um amigo assinar",
+    "title": "Convidar amigos",
+    "howItWorks": "Convide amigos para o Rayn VPN. Quando um amigo assinar, você ganha um mês grátis.",
+    "codeLabel": "Seu código de convite",
+    "copyCode": "Copiar código",
+    "codeCopied": "Código de convite copiado",
+    "share": "Compartilhar convite",
+    "copyMessage": "Copiar mensagem de convite",
+    "messageCopied": "Mensagem de convite copiada",
+    "accountPointer": "Veja seus convites e recompensas em raynlabs.io/account.",
+    "message": {
+      "opening": "Eu uso o Rayn VPN. Cadastre-se com o meu código de convite ${code}",
+      "or": "Ou"
+    }
   }
 }

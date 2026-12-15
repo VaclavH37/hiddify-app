@@ -480,5 +480,22 @@
         "pending": "Ce compte n'est pas encore actif. Vérifiez à nouveau dans quelques minutes."
       }
     }
+  },
+  "referral": {
+    "settingsRow": "Inviter des amis",
+    "settingsRowHint": "Obtenez un mois gratuit quand un ami s'abonne",
+    "title": "Inviter des amis",
+    "howItWorks": "Invitez vos amis sur Rayn VPN. Quand un ami s'abonne, vous obtenez un mois gratuit.",
+    "codeLabel": "Votre code d'invitation",
+    "copyCode": "Copier le code",
+    "codeCopied": "Code d'invitation copié",
+    "share": "Partager l'invitation",
+    "copyMessage": "Copier le message d'invitation",
+    "messageCopied": "Message d'invitation copié",
+    "accountPointer": "Retrouvez vos invitations et vos récompenses sur raynlabs.io/account.",
+    "message": {
+      "opening": "J'utilise Rayn VPN. Inscris-toi avec mon code d'invitation ${code}",
+      "or": "Ou"
+    }
   }
 }

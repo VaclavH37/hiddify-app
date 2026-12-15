@@ -480,5 +480,22 @@
         "pending": "此帳戶尚未啟用。請幾分鐘後再次檢查。"
       }
     }
+  },
+  "referral": {
+    "settingsRow": "邀請好友",
+    "settingsRowHint": "好友訂閱後，您可獲得一個月免費使用",
+    "title": "邀請好友",
+    "howItWorks": "邀請好友使用 Rayn VPN。好友訂閱後，您將獲得一個月免費使用。",
+    "codeLabel": "您的邀請碼",
+    "copyCode": "複製邀請碼",
+    "codeCopied": "已複製邀請碼",
+    "share": "分享邀請",
+    "copyMessage": "複製邀請訊息",
+    "messageCopied": "已複製邀請訊息",
+    "accountPointer": "在 raynlabs.io/account 查看您的邀請和獎勵。",
+    "message": {
+      "opening": "我在用 Rayn VPN，註冊時填寫我的邀請碼 ${code}",
+      "or": "或"
+    }
   }
 }
