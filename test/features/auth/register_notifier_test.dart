@@ -11,10 +11,12 @@ class _FakeAuthApiClient extends AuthApiClient {
   final Map<String, dynamic>? result;
   final Object? error;
   final List<String> paths = [];
+  final List<Map<String, dynamic>> bodies = [];
 
   @override
   Future<Map<String, dynamic>> gatedPost(String path, Map<String, dynamic> body, {String? bearer}) async {
     paths.add(path);
+    bodies.add(body);
     if (error != null) throw error!;
     return result ?? const {};
   }
@@ -59,6 +61,26 @@ void main() {
     );
     await c.read(registerNotifierProvider.notifier).register('user@example.com', 'password12', 'Alex');
     expect(c.read(registerNotifierProvider).outcome, RegisterOutcome.verifyFailed);
+  });
+
+  group("a friend's invite code", () {
+    test('is sent trimmed, as typed, when there is one', () async {
+      final fake = _FakeAuthApiClient(result: const {'status': 'verification_pending'});
+      final c = containerWith(fake);
+      await c
+          .read(registerNotifierProvider.notifier)
+          .register('user@example.com', 'a' * 10, 'Alex', referralCode: '  rayn 7kq2xm ');
+      expect(fake.bodies.single['referral_code'], 'rayn 7kq2xm');
+    });
+
+    test('is left out entirely when the field is empty', () async {
+      final fake = _FakeAuthApiClient(result: const {'status': 'verification_pending'});
+      final c = containerWith(fake);
+      await c
+          .read(registerNotifierProvider.notifier)
+          .register('user@example.com', 'a' * 10, 'Alex', referralCode: '   ');
+      expect(fake.bodies.single.containsKey('referral_code'), isFalse);
+    });
   });
 
   test('unreachable host → unreachable', () async {

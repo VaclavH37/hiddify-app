@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import 'package:hiddify/features/auth/register/model/register_validators.dart';
 import 'package:hiddify/features/auth/register/notifier/register_notifier.dart';
 import 'package:hiddify/features/auth/widget/auth_layout.dart';
 import 'package:hiddify/features/auth/widget/auth_unreachable_help.dart';
+import 'package:hiddify/features/referral/data/referral_api.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// In-app account creation. Mirrors the login page. On success it advances to
@@ -31,6 +33,7 @@ class RegisterPage extends HookConsumerWidget {
     final emailCtrl = useTextEditingController();
     final passwordCtrl = useTextEditingController();
     final displayNameCtrl = useTextEditingController();
+    final inviteCodeCtrl = useTextEditingController();
     final obscure = useState(true);
 
     final emailError = useState<String?>(null);
@@ -58,7 +61,9 @@ class RegisterPage extends HookConsumerWidget {
       if (emailError.value != null || passwordError.value != null || displayNameError.value != null) {
         return;
       }
-      await ref.read(registerNotifierProvider.notifier).register(email, password, displayName);
+      await ref
+          .read(registerNotifierProvider.notifier)
+          .register(email, password, displayName, referralCode: inviteCodeCtrl.text);
     }
 
     final outcomeMessage = _outcomeMessage(t, registerState);
@@ -104,13 +109,33 @@ class RegisterPage extends HookConsumerWidget {
         TextField(
           controller: displayNameCtrl,
           enabled: !isSubmitting,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => submit(),
+          textInputAction: TextInputAction.next,
           decoration: InputDecoration(
             labelText: t.auth.register.displayNameLabel,
             helperText: t.auth.register.displayNameRule,
             prefixIcon: const Icon(Icons.badge_outlined),
             errorText: displayNameError.value,
+          ),
+        ),
+        const Gap(RaynSpacing.md),
+        // A friend's invite code (referral handover §6.1). Optional, never
+        // checked here and never answered: a code that does not count fails
+        // nothing, and the form must not reveal whether a code exists. Pasting
+        // is the user's own action; the clipboard is never read for them.
+        TextField(
+          key: const ValueKey('register-invite-code'),
+          controller: inviteCodeCtrl,
+          enabled: !isSubmitting,
+          autocorrect: false,
+          enableSuggestions: false,
+          textCapitalization: TextCapitalization.characters,
+          inputFormatters: [LengthLimitingTextInputFormatter(ReferralApi.maxCodeLength)],
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => submit(),
+          decoration: InputDecoration(
+            labelText: t.auth.register.inviteCodeLabel,
+            helperText: t.auth.register.inviteCodeHint,
+            prefixIcon: const Icon(Icons.card_giftcard_rounded),
           ),
         ),
         // Unreachable host (e.g. packet-filtered): never silent — offer retry /

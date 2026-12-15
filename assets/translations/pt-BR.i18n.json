@@ -385,7 +385,9 @@
       "submit": "Criar conta",
       "tooManyRequests": "Muitas tentativas a partir desta rede. Tente novamente mais tarde.",
       "verifyFailed": "Não foi possível verificar o app. Tente novamente.",
-      "generic": "Algo deu errado. Tente novamente mais tarde."
+      "generic": "Algo deu errado. Tente novamente mais tarde.",
+      "inviteCodeLabel": "Código de convite (opcional)",
+      "inviteCodeHint": "De um amigo que usa o Rayn VPN"
     },
     "verifyEmail": {
       "title": "Verifique seu e-mail",
@@ -496,6 +498,22 @@
     "message": {
       "opening": "Eu uso o Rayn VPN. Cadastre-se com o meu código de convite ${code}",
       "or": "Ou"
+    },
+    "entry": {
+      "link": "Tem um código de convite?",
+      "title": "Digite um código de convite",
+      "hint": "Se um amigo convidou você, digite o código dele antes de assinar.",
+      "fieldLabel": "Código de convite",
+      "apply": "Aplicar",
+      "applied": "Obrigado! Seu amigo será recompensado quando você assinar.",
+      "invalid": "Esse código não pode ser usado.",
+      "own": "Você não pode usar o seu próprio código.",
+      "notEligible": "Esta conta não pode usar um código de convite.",
+      "tooMany": "Muitas tentativas. Tente novamente mais tarde.",
+      "signIn": "Sua sessão terminou. Entre novamente para digitar um código.",
+      "unreachable": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente.",
+      "unavailable": "Os códigos de convite não estão disponíveis no momento.",
+      "failed": "Algo deu errado. Tente novamente."
     }
   }
 }

@@ -385,7 +385,9 @@
       "submit": "创建账户",
       "tooManyRequests": "来自此网络的尝试次数过多，请稍后再试。",
       "verifyFailed": "无法验证应用，请重试。",
-      "generic": "出了点问题，请稍后再试。"
+      "generic": "出了点问题，请稍后再试。",
+      "inviteCodeLabel": "邀请码（选填）",
+      "inviteCodeHint": "来自使用 Rayn VPN 的好友"
     },
     "verifyEmail": {
       "title": "验证您的电子邮件",
@@ -496,6 +498,22 @@
     "message": {
       "opening": "我在用 Rayn VPN，注册时填写我的邀请码 ${code}",
       "or": "或"
+    },
+    "entry": {
+      "link": "有邀请码吗？",
+      "title": "输入邀请码",
+      "hint": "如果有好友邀请了您，请在订阅前输入其邀请码。",
+      "fieldLabel": "邀请码",
+      "apply": "使用",
+      "applied": "谢谢！您订阅后，您的好友将获得奖励。",
+      "invalid": "该邀请码无法使用。",
+      "own": "您不能使用自己的邀请码。",
+      "notEligible": "此账户无法使用邀请码。",
+      "tooMany": "尝试次数过多，请稍后再试。",
+      "signIn": "您的会话已结束，请重新登录后输入邀请码。",
+      "unreachable": "无法连接服务器，请检查网络后重试。",
+      "unavailable": "邀请码暂时不可用。",
+      "failed": "出了点问题，请重试。"
     }
   }
 }

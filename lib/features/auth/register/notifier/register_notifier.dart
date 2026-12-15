@@ -17,15 +17,21 @@ class RegisterNotifier extends _$RegisterNotifier with AppLogger {
 
   AuthApiClient get _client => ref.read(authApiClientProvider);
 
-  Future<void> register(String email, String password, String displayName) async {
+  /// [referralCode] is a friend's invite code, sent as typed (trimmed) and
+  /// only when there is one. The backend checks it after the email is
+  /// verified and answers the same whatever it is: a bad code never fails
+  /// sign-up, and nothing here may tell whether a code exists.
+  Future<void> register(String email, String password, String displayName, {String referralCode = ''}) async {
     if (state.isSubmitting) return;
     state = RegisterState.submitting;
+    final code = referralCode.trim();
 
     try {
       await _client.gatedPost('/api/public/register', {
         'email': email,
         'password': password,
         'display_name': displayName,
+        if (code.isNotEmpty) 'referral_code': code,
       });
       // 201 verification_pending — ALSO returned when the email already exists
       // (anti-enumeration). Always advance to the verify screen; never reveal

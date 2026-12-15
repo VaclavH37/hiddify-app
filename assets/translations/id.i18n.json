@@ -385,7 +385,9 @@
       "submit": "Buat akun",
       "tooManyRequests": "Terlalu banyak percobaan dari jaringan ini. Coba lagi nanti.",
       "verifyFailed": "Tidak dapat memverifikasi aplikasi. Coba lagi.",
-      "generic": "Terjadi kesalahan. Coba lagi nanti."
+      "generic": "Terjadi kesalahan. Coba lagi nanti.",
+      "inviteCodeLabel": "Kode undangan (opsional)",
+      "inviteCodeHint": "Dari teman yang menggunakan Rayn VPN"
     },
     "verifyEmail": {
       "title": "Verifikasi email Anda",
@@ -496,6 +498,22 @@
     "message": {
       "opening": "Saya pakai Rayn VPN. Daftar dengan kode undangan saya ${code}",
       "or": "Atau"
+    },
+    "entry": {
+      "link": "Punya kode undangan?",
+      "title": "Masukkan kode undangan",
+      "hint": "Jika teman mengundang Anda, masukkan kodenya sebelum Anda berlangganan.",
+      "fieldLabel": "Kode undangan",
+      "apply": "Terapkan",
+      "applied": "Terima kasih, teman Anda akan mendapat hadiah saat Anda berlangganan.",
+      "invalid": "Kode itu tidak dapat digunakan.",
+      "own": "Anda tidak dapat menggunakan kode Anda sendiri.",
+      "notEligible": "Akun ini tidak dapat menggunakan kode undangan.",
+      "tooMany": "Terlalu banyak percobaan. Coba lagi nanti.",
+      "signIn": "Sesi Anda telah berakhir. Masuk lagi untuk memasukkan kode.",
+      "unreachable": "Tidak dapat menjangkau server. Periksa koneksi Anda dan coba lagi.",
+      "unavailable": "Kode undangan sedang tidak tersedia.",
+      "failed": "Terjadi kesalahan. Silakan coba lagi."
     }
   }
 }

@@ -15,6 +15,7 @@ import 'package:hiddify/features/auth/payment/widget/plan_card.dart';
 import 'package:hiddify/features/auth/payment/widget/purchase_progress.dart';
 import 'package:hiddify/features/auth/payment/widget/purchase_unavailable_notice.dart';
 import 'package:hiddify/features/auth/widget/auth_layout.dart';
+import 'package:hiddify/features/referral/widget/invite_code_entry.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -114,6 +115,10 @@ class PaymentPage extends ConsumerWidget {
           // not only in the store listing.
           LegalLinks(t: t),
           TextButton(onPressed: state.isBusy ? null : notifier.restore, child: Text(t.auth.payment.restore)),
+          // A friend's code for an account that signed up without one, before
+          // it subscribes (referral handover §6.2). Not for a lapsed plan: an
+          // account that has paid can no longer take one.
+          if (!expired) const InviteCodeEntryButton(),
         ];
     }
   }

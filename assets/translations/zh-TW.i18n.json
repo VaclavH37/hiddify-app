@@ -385,7 +385,9 @@
       "submit": "建立帳戶",
       "tooManyRequests": "來自此網路的嘗試次數過多，請稍後再試。",
       "verifyFailed": "無法驗證應用程式，請再試一次。",
-      "generic": "發生錯誤，請稍後再試。"
+      "generic": "發生錯誤，請稍後再試。",
+      "inviteCodeLabel": "邀請碼（選填）",
+      "inviteCodeHint": "來自使用 Rayn VPN 的好友"
     },
     "verifyEmail": {
       "title": "驗證您的電子郵件",
@@ -496,6 +498,22 @@
     "message": {
       "opening": "我在用 Rayn VPN，註冊時填寫我的邀請碼 ${code}",
       "or": "或"
+    },
+    "entry": {
+      "link": "有邀請碼嗎？",
+      "title": "輸入邀請碼",
+      "hint": "如果有好友邀請了您，請在訂閱前輸入其邀請碼。",
+      "fieldLabel": "邀請碼",
+      "apply": "使用",
+      "applied": "謝謝！您訂閱後，您的好友將獲得獎勵。",
+      "invalid": "此邀請碼無法使用。",
+      "own": "您無法使用自己的邀請碼。",
+      "notEligible": "此帳戶無法使用邀請碼。",
+      "tooMany": "嘗試次數過多，請稍後再試。",
+      "signIn": "您的工作階段已結束，請重新登入後輸入邀請碼。",
+      "unreachable": "無法連線至伺服器，請檢查網路後再試。",
+      "unavailable": "邀請碼暫時無法使用。",
+      "failed": "發生問題，請再試一次。"
     }
   }
 }

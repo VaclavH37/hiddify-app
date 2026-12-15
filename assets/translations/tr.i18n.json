@@ -385,7 +385,9 @@
       "submit": "Hesap oluştur",
       "tooManyRequests": "Bu ağdan çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin.",
       "verifyFailed": "Uygulama doğrulanamadı. Lütfen tekrar deneyin.",
-      "generic": "Bir şeyler ters gitti. Lütfen daha sonra tekrar deneyin."
+      "generic": "Bir şeyler ters gitti. Lütfen daha sonra tekrar deneyin.",
+      "inviteCodeLabel": "Davet kodu (isteğe bağlı)",
+      "inviteCodeHint": "Rayn VPN kullanan bir arkadaşınızdan"
     },
     "verifyEmail": {
       "title": "E-postanızı doğrulayın",
@@ -496,6 +498,22 @@
     "message": {
       "opening": "Rayn VPN kullanıyorum. Davet kodumla kaydol: ${code}",
       "or": "Ya da"
+    },
+    "entry": {
+      "link": "Davet kodunuz var mı?",
+      "title": "Davet kodu girin",
+      "hint": "Bir arkadaşınız sizi davet ettiyse abone olmadan önce kodunu girin.",
+      "fieldLabel": "Davet kodu",
+      "apply": "Uygula",
+      "applied": "Teşekkürler, abone olduğunuzda arkadaşınız ödülünü alacak.",
+      "invalid": "Bu kod kullanılamaz.",
+      "own": "Kendi kodunuzu kullanamazsınız.",
+      "notEligible": "Bu hesap davet kodu kullanamaz.",
+      "tooMany": "Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.",
+      "signIn": "Oturumunuz sona erdi. Kod girmek için yeniden oturum açın.",
+      "unreachable": "Sunucuya ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
+      "unavailable": "Davet kodları şu anda kullanılamıyor.",
+      "failed": "Bir sorun oluştu. Lütfen tekrar deneyin."
     }
   }
 }

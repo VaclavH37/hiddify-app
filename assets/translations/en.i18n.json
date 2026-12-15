@@ -134,7 +134,9 @@
       "submit": "Create account",
       "tooManyRequests": "Too many attempts from this network. Please try again later.",
       "verifyFailed": "Couldn't verify the app. Please try again.",
-      "generic": "Something went wrong. Please try again later."
+      "generic": "Something went wrong. Please try again later.",
+      "inviteCodeLabel": "Invite code (optional)",
+      "inviteCodeHint": "From a friend who uses Rayn VPN"
     },
     "verifyEmail": {
       "title": "Verify your email",
@@ -496,6 +498,22 @@
     "message": {
       "opening": "I use Rayn VPN. Sign up with my invite code ${code}",
       "or": "Or"
+    },
+    "entry": {
+      "link": "Have an invite code?",
+      "title": "Enter an invite code",
+      "hint": "If a friend invited you, enter their code before you subscribe.",
+      "fieldLabel": "Invite code",
+      "apply": "Apply",
+      "applied": "Thanks, your friend will be rewarded when you subscribe.",
+      "invalid": "That code can't be used.",
+      "own": "You can't use your own code.",
+      "notEligible": "This account can't use an invite code.",
+      "tooMany": "Too many attempts. Try again later.",
+      "signIn": "Your session has ended. Sign in again to enter a code.",
+      "unreachable": "Can't reach the server. Check your connection and try again.",
+      "unavailable": "Invite codes aren't available right now.",
+      "failed": "Something went wrong. Please try again."
     }
   }
 }
