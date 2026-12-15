@@ -14,6 +14,8 @@ import 'package:hiddify/features/profile/model/hub_reachability.dart';
 import 'package:hiddify/features/profile/model/hub_tier.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
+import 'package:hiddify/features/referral/model/referral_pair.dart';
+import 'package:hiddify/features/referral/model/referral_state.dart';
 import 'package:hiddify/singbox/model/singbox_proxy_type.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -60,7 +62,13 @@ typedef _ResolvedSubscription = ({
 /// `configs/<id>.enc` immediately. Writing it to a temp file first — as this
 /// parser used to — left plaintext on disk for the length of the request, and
 /// permanently if the process was killed before the cleanup `finally` ran.
-typedef ParsedProfile = ({ProfileEntriesCompanion entry, String content});
+///
+/// [referral] is what a fetched config's own response headers said about the
+/// invite code; null when nothing was fetched (a local import, an offline
+/// update). It is display data and stays out of the row: `populatedHeaders` is
+/// replaced by every config, so the code would vanish on the first config
+/// without it (see `ReferralStore`).
+typedef ParsedProfile = ({ProfileEntriesCompanion entry, String content, ReferralSeen? referral});
 
 class ProfileParser {
   // Synthetic sentinel assigned to `total` for "unlimited" traffic
@@ -161,7 +169,7 @@ class ProfileParser {
                   ),
                 )
                 .flatMap((profEntity) => Either.tryCatch(() => profEntity.toInsertEntry(), ProfileFailure.unexpected))
-                .map((entry) => (entry: entry, content: resolved.content)),
+                .map((entry) => (entry: entry, content: resolved.content, referral: null)),
           ),
         );
   }
@@ -197,7 +205,7 @@ class ProfileParser {
               ),
             )
             .flatMap((profEntity) => Either.tryCatch(() => profEntity.toInsertEntry(), ProfileFailure.unexpected))
-            .map((entry) => (entry: entry, content: resolved.content)),
+            .map((entry) => (entry: entry, content: resolved.content, referral: referralSeenIn(resolved.headers))),
       ),
     );
   });
@@ -245,7 +253,7 @@ class ProfileParser {
               profile: rotated.copyWith(populatedHeaders: populatedHeaders),
             )
             .flatMap((profEntity) => Either.tryCatch(() => profEntity.toUpdateEntry(), ProfileFailure.unexpected))
-            .map((entry) => (entry: entry, content: resolved.content)),
+            .map((entry) => (entry: entry, content: resolved.content, referral: referralSeenIn(resolved.headers))),
       ),
     );
   });
@@ -257,7 +265,7 @@ class ProfileParser {
             local: (lp) => parse(content: content, profile: lp),
           )
           .flatMap((profEntity) => Either.tryCatch(() => profEntity.toUpdateEntry(), ProfileFailure.unexpected))
-          .map((entry) => (entry: entry, content: content));
+          .map((entry) => (entry: entry, content: content, referral: null));
 
   /// [signal], when present, rides along as the `x-rayn-hub-signal` request
   /// header and forces the DIRECT leg.
@@ -445,7 +453,13 @@ class ProfileParser {
     }
     // A config, with the same request id the verdicts carry: a fetch that came
     // back fine and then failed locally can still be matched to the Worker's log.
-    _log.info('subscription answered with a config (cf-ray ${rayId(downloaded.headers) ?? "-"})');
+    // Whether the invite code came with it, never the code itself: the
+    // middleware logs `referral=1` for the same request, so the two can be
+    // matched by the ray id.
+    _log.info(
+      'subscription answered with a config (cf-ray ${rayId(downloaded.headers) ?? "-"}; '
+      'invite code ${referralPairFromHeaders(downloaded.headers) == null ? "not sent" : "sent"})',
+    );
     return TaskEither.right((
       headers: downloaded.headers,
       url: url,
@@ -656,17 +670,22 @@ class ProfileParser {
     return _mergeAndValidateHeaders(contentHeaders, remoteHeaders ?? {});
   }, ProfileFailure.unexpected);
 
+  /// Merges into a copy. Merging into [remoteHeaders] itself wrote the body's
+  /// `#key: value` lines into the caller's map of the RESPONSE's headers, so
+  /// anything read from that map afterwards (the invite code, the account id)
+  /// could have come from the body.
   static Map<String, dynamic> _mergeAndValidateHeaders(
     Map<String, dynamic> contentHeaders,
     Map<String, dynamic> remoteHeaders,
   ) {
+    final merged = {...remoteHeaders};
     for (final entry in contentHeaders.entries) {
-      if (!remoteHeaders.keys.contains(entry.key)) {
-        remoteHeaders[entry.key] = entry.value;
+      if (!merged.keys.contains(entry.key)) {
+        merged[entry.key] = entry.value;
       }
     }
     final headers = <String, dynamic>{};
-    for (final entry in remoteHeaders.entries) {
+    for (final entry in merged.entries) {
       if (allowedProfileHeaders.contains(entry.key) && entry.value != null && entry.value.toString().isNotEmpty) {
         headers[entry.key] = entry.value;
       }

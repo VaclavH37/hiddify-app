@@ -107,6 +107,119 @@ void main() {
     });
   });
 
+  group('invite code', () {
+    // MW-REFERRAL-CODE-CLIENT-HANDOVER.md: two headers on a config, both or
+    // neither, read from the response only, and never into populatedHeaders.
+    late ProviderContainer container;
+    late Ref ref;
+
+    setUp(() async {
+      container = ProviderContainer(overrides: [appInfoProvider.overrideWith(_FakeAppInfo.new)]);
+      ref = container.read(_dummyRefProvider);
+      await container.read(appInfoProvider.future);
+    });
+
+    tearDown(() => container.dispose());
+
+    RemoteProfileEntity entity() => RemoteProfileEntity(
+      id: 'test-id',
+      active: true,
+      name: 'test',
+      url: 'https://primary.example.com/sub',
+      lastUpdate: DateTime(2020),
+    );
+
+    const pairHeaders = {
+      'subscription-referral-code': 'RAYN-7KQ2XM',
+      'subscription-referral-link': 'https://www.raynlabs.io/r/RAYN-7KQ2XM',
+      'subscription-account-id': '74550193-125B-48ca-9715-f25bb4c8490f',
+    };
+
+    test('a config carrying the pair reports it, with the account it names', () async {
+      final parser = ProfileParser(
+        ref: ref,
+        httpClient: _FakeHttpClient(steps: [_FakeStep.ok(headers: pairHeaders)]),
+      );
+      final parsed = (await parser.updateRemote(rp: entity()).run()).getOrElse((l) => fail('expected Right, got $l'));
+      expect(parsed.referral, isNotNull);
+      expect(parsed.referral!.pair?.code, 'RAYN-7KQ2XM');
+      expect(parsed.referral!.pair?.link, 'https://www.raynlabs.io/r/RAYN-7KQ2XM');
+      expect(parsed.referral!.accountId, '74550193-125b-48ca-9715-f25bb4c8490f');
+    });
+
+    test('a config without it reports a config with no pair: one miss', () async {
+      final parser = ProfileParser(
+        ref: ref,
+        httpClient: _FakeHttpClient(steps: [_FakeStep.ok(headers: {})]),
+      );
+      final parsed = (await parser.updateRemote(rp: entity()).run()).getOrElse((l) => fail('expected Right, got $l'));
+      expect(parsed.referral, isNotNull);
+      expect(parsed.referral!.pair, isNull);
+    });
+
+    test('a first import reports it too', () async {
+      final parser = ProfileParser(
+        ref: ref,
+        httpClient: _FakeHttpClient(steps: [_FakeStep.ok(headers: pairHeaders)]),
+      );
+      final parsed =
+          (await parser.addRemote(id: 'new-id', url: 'https://primary.example.com/sub', userOverride: null).run())
+              .getOrElse((l) => fail('expected Right, got $l'));
+      expect(parsed.referral?.pair?.code, 'RAYN-7KQ2XM');
+    });
+
+    test('it never reaches populatedHeaders', () async {
+      final parser = ProfileParser(
+        ref: ref,
+        httpClient: _FakeHttpClient(steps: [_FakeStep.ok(headers: pairHeaders)]),
+      );
+      final parsed = (await parser.updateRemote(rp: entity()).run()).getOrElse((l) => fail('expected Right, got $l'));
+      expect(parsed.entry.populatedHeaders.value, isNot(contains('referral')));
+      expect(parsed.entry.populatedHeaders.value, isNot(contains('RAYN-7KQ2XM')));
+    });
+
+    test('an account verdict is not a config, so it reports nothing at all', () async {
+      final parser = ProfileParser(
+        ref: ref,
+        httpClient: _FakeHttpClient(
+          steps: [_FakeStep.ok(headers: pairHeaders, body: _expiredEnvelope)],
+        ),
+      );
+      final result = await parser.updateRemote(rp: entity()).run();
+      expect(result.isLeft(), isTrue);
+    });
+
+    test('the covert 404 reports nothing at all', () async {
+      final parser = ProfileParser(
+        ref: ref,
+        httpClient: _FakeHttpClient(steps: [_FakeStep.status(404, 'Not Found', headers: pairHeaders)]),
+      );
+      final result = await parser.updateRemote(rp: entity()).run();
+      expect(result.isLeft(), isTrue);
+    });
+
+    test('a pair written into the body is ignored: only the response headers count', () async {
+      const body =
+          '#subscription-referral-code: RAYN-7KQ2XM\n#subscription-referral-link: https://www.raynlabs.io/r/RAYN-7KQ2XM';
+      final parser = ProfileParser(
+        ref: ref,
+        httpClient: _FakeHttpClient(
+          steps: [_FakeStep.ok(headers: {}, body: body)],
+        ),
+      );
+      final result = await parser.updateRemote(rp: entity()).run();
+      result.fold((_) {}, (parsed) => expect(parsed.referral?.pair, isNull));
+    });
+
+    test('an offline update fetched nothing, so it reports nothing', () {
+      final parsed = ProfileParser(
+        ref: ref,
+        httpClient: _FakeHttpClient(steps: const []),
+      ).offlineUpdate(profile: entity(), content: '').getOrElse((l) => fail('expected Right, got $l'));
+      expect(parsed.referral, isNull);
+    });
+  });
+
   group('reachability signal', () {
     late ProviderContainer container;
     late Ref ref;

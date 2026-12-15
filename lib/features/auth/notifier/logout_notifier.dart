@@ -3,6 +3,7 @@ import 'package:hiddify/features/auth/login/data/session_token_store.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/referral/notifier/referral_notifier.dart';
 import 'package:hiddify/features/system_tray/notifier/system_tray_notifier.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -20,11 +21,17 @@ class LogoutNotifier extends _$LogoutNotifier with AppLogger {
   Future<void> logout() async {
     if (state.isLoading) return;
     state = const AsyncLoading();
+    // Read before the first await (Riverpod 2.6.1: this notifier can be
+    // disposed while the teardown awaits).
+    final referral = ref.read(referralNotifierProvider.notifier);
     state = await AsyncValue.guard(() async {
       // Clear the stored session_token. Local-only — no request is made to the
       // account API (see [endAuthSession]). Independent of the profile so it
       // always runs.
       await endAuthSession(ref.read(sessionTokenStoreProvider));
+      // The invite code belongs to the account being left. Account deletion
+      // ends here too.
+      await referral.clear();
 
       final profile = await ref.read(activeProfileProvider.future);
       if (profile == null) {

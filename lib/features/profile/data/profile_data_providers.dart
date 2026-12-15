@@ -7,6 +7,7 @@ import 'package:hiddify/features/profile/data/profile_data_source.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
+import 'package:hiddify/features/referral/notifier/referral_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_data_providers.dart';
 import 'package:hiddify/hiddifycore/rayn_core_service_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -23,6 +24,9 @@ Future<ProfileRepository> profileRepository(Ref ref) async {
     configOptionRepository: ref.watch(configOptionRepositoryProvider),
     profileParser: ref.watch(profileParserProvider),
     configCipher: ref.watch(profileConfigCipherProvider),
+    // Read when a config lands, not now: the referral notifier follows the
+    // active profile, which comes from this repository.
+    referralEvidence: (seen) => ref.read(referralNotifierProvider.notifier).observeConfig(seen),
   );
   await repo.init().getOrElse((l) => throw l).run();
   return repo;

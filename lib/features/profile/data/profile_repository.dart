@@ -14,6 +14,7 @@ import 'package:hiddify/features/profile/model/hub_reachability.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
+import 'package:hiddify/features/referral/model/referral_state.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/rayn_core_service.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
@@ -85,7 +86,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     required ConfigOptionRepository configOptionRepository,
     required ProfileParser profileParser,
     required ProfileConfigCipher configCipher,
-  }) : _configCipher = configCipher,
+    ReferralSink? referralEvidence,
+  }) : _referralEvidence = referralEvidence,
+       _configCipher = configCipher,
        _profileParser = profileParser,
        _configOptionRepo = configOptionRepository,
        _singbox = singbox,
@@ -98,6 +101,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   final ConfigOptionRepository _configOptionRepo;
   final ProfileParser _profileParser;
   final ProfileConfigCipher _configCipher;
+
+  /// Told about the invite code after each fetched config is persisted.
+  final ReferralSink? _referralEvidence;
 
   @override
   TaskEither<ProfileFailure, Unit> init() {
@@ -282,22 +288,41 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   ///
   /// Nothing here touches a plaintext path. The core parses from `content` and
   /// hands the normalised JSON straight back — see `RaynCoreService.validateConfig`.
+  ///
+  /// A fetched config's invite code is reported after the row is written,
+  /// never before: a config the core refused, or one that could not be
+  /// sealed, was not served to this device, so it says nothing about the code.
   TaskEither<ProfileFailure, Unit> _sealAndPersist({
     required String id,
     required ParsedProfile parsed,
     required bool isUpdate,
-  }) => _validate(parsed.content, parsed.entry.profileOverride.value).flatMap(
-    (normalised) => TaskEither.tryCatch(() async {
-      final sealed = await _configCipher.encrypt(profileId: id, json: normalised);
-      final target = _profilePathResolver.encFile(id);
-      if (!await target.parent.exists()) await target.parent.create(recursive: true);
-      await target.writeAsBytes(sealed, flush: true);
-      // An older install may still have the plaintext next to it.
-      await _deleteLegacyPlaintext(id);
-      isUpdate ? await _profileDataSource.edit(id, parsed.entry) : await _profileDataSource.insert(parsed.entry);
-      return unit;
-    }, _mapCipherFailure),
-  );
+  }) => _validate(parsed.content, parsed.entry.profileOverride.value)
+      .flatMap(
+        (normalised) => TaskEither.tryCatch(() async {
+          final sealed = await _configCipher.encrypt(profileId: id, json: normalised);
+          final target = _profilePathResolver.encFile(id);
+          if (!await target.parent.exists()) await target.parent.create(recursive: true);
+          await target.writeAsBytes(sealed, flush: true);
+          // An older install may still have the plaintext next to it.
+          await _deleteLegacyPlaintext(id);
+          isUpdate ? await _profileDataSource.edit(id, parsed.entry) : await _profileDataSource.insert(parsed.entry);
+          return unit;
+        }, _mapCipherFailure),
+      )
+      .flatMap((_) => TaskEither(() => _noteReferral(id, parsed.referral)));
+
+  /// Passes what a persisted config said about the invite code on. Never fails
+  /// the refresh: the code is display data, and the config is already in place.
+  Future<Either<ProfileFailure, Unit>> _noteReferral(String id, ReferralSeen? seen) async {
+    final sink = _referralEvidence;
+    if (seen == null || sink == null) return right(unit);
+    try {
+      await sink((profileId: id, accountId: seen.accountId, pair: seen.pair));
+    } catch (e) {
+      loggy.warning('could not record the invite code: ${e.runtimeType}');
+    }
+    return right(unit);
+  }
 
   /// Pushes the effective options into the core and parses [content], returning
   /// the normalised sing-box JSON.

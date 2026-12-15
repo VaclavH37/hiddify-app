@@ -499,6 +499,30 @@ first persisting something else to regenerate from.
 - **Rejected upstream commits:** `e6822e2c` (drops the column), `30f30f5d`
   (replaces the stored value with dynamic generation)
 
+### <a id="invite-code-display-only"></a>The invite code is display data, kept in its own store
+
+The middleware sends the referral code and link as two headers,
+`subscription-referral-code` and `subscription-referral-link`, on a
+subscription config, both or neither.
+
+**Where it's read and kept:**
+- It's read only from the response headers of a fetched config. Never from the body, an account verdict, the covert 404, a failure, or the standby precache.
+- It's reported after that config is written.
+- It's kept in SharedPreferences (`referral_state`), keyed by profile and account. It is never kept in `populatedHeaders`: every config replaces that wholesale, so the first config without the pair would wipe it.
+
+**When it shows and hides** (the MW's C3):
+- One config without the pair keeps it.
+- Two configs in a row without it hide it.
+
+**What it never affects:** config rebuilds, leases, the hub fingerprint and URL rotation.
+
+**Logging:** no log line carries the code or the link; the app logs only whether it was sent.
+
+- **Enforced by:**
+  - `test/design/design_invariants_test.dart`: "the invite code is display data".
+  - `test/features/referral/`.
+  - `test/features/profile/data/profile_parser_fallback_test.dart`: "invite code".
+
 ### <a id="drift-schema-numbering"></a>Drift schema numbers are append-only; upstream's numbering is discarded
 
 This fork is at `schemaVersion => 10` and owns `from5To6`…`from9To10` plus

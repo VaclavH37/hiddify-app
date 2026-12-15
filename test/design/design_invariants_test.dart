@@ -1489,6 +1489,52 @@ void main() {
     });
   });
 
+  group('the invite code is display data', () {
+    // MW-REFERRAL-CODE-CLIENT-HANDOVER.md C1–C10. DESIGN-INVARIANTS.md#invite-code-display-only
+    String source(String path) => File(path).readAsStringSync().replaceAll('\r\n', '\n');
+    final repository = source('lib/features/profile/data/profile_repository.dart');
+
+    test('it never enters populatedHeaders, which every config replaces', () {
+      final parser = source('lib/features/profile/data/profile_parser.dart');
+      final allowed = parser.substring(
+        parser.indexOf('static const allowedProfileHeaders'),
+        parser.indexOf('];', parser.indexOf('static const allowedProfileHeaders')),
+      );
+      expect(allowed, isNot(contains('referral')));
+    });
+
+    test('it is reported only after a fetched config is written', () {
+      final start = repository.indexOf('TaskEither<ProfileFailure, Unit> _sealAndPersist(');
+      final seal = repository.substring(
+        start,
+        repository.indexOf('Future<Either<ProfileFailure, Unit>> _noteReferral'),
+      );
+      expect(seal.indexOf('_noteReferral('), greaterThan(seal.indexOf('_profileDataSource.insert(parsed.entry)')));
+    });
+
+    test('the standby precache never reports it', () {
+      // The implementation (an arrow body), not the interface's declaration.
+      final start = repository.indexOf(
+        'refreshStandbyConfig(RemoteProfileEntity profile, {CancelToken? cancelToken}) =>',
+      );
+      expect(start, isNonNegative);
+      final body = repository.substring(start, repository.indexOf('\n\n', start));
+      expect(body, contains('fetchStandbyConfig'));
+      expect(body, isNot(contains('_noteReferral')));
+      expect(body, isNot(contains('_sealAndPersist')));
+    });
+
+    test('no log line carries the code or the link', () {
+      // An interpolated value whose name ends in code or link (`$code`,
+      // `${pair.link}`); the words in a message are fine.
+      final logLine = RegExp(r'loggy\.\w+\([^;]*\$\{?[\w.?!]*(code|link)\b', dotAll: true);
+      for (final file in Directory('lib/features/referral').listSync(recursive: true).whereType<File>()) {
+        if (file.path.endsWith('.g.dart')) continue;
+        expect(logLine.hasMatch(file.readAsStringSync()), isFalse, reason: file.path);
+      }
+    });
+  });
+
   test('the portable ZIP is repacked as a real zip', () {
     // Git Bash's tar is GNU tar, which ignores -a for .zip and wrote an
     // uncompressed tar under the .zip name (upstream 8aaeb368).
