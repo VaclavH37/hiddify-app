@@ -23,8 +23,8 @@ import 'package:share_plus/share_plus.dart';
 /// Copy and Share (referral handover §4.2).
 ///
 /// Only the code and how it works. No counts, friends or rewards: those live
-/// on the website's account page, named here as plain text because that page
-/// offers web payment, which no store build may link to.
+/// on the website's account page, named here as plain text (not on iOS)
+/// because that page offers web payment, which no store build may link to.
 ///
 /// Reached only while there is a code to show. If it stops being sent (two
 /// configs in a row without it, or an account verdict), the page leaves.
@@ -92,8 +92,13 @@ class InvitePage extends ConsumerWidget {
         icon: const Icon(Icons.content_copy_rounded),
         label: Text(t.referral.copyCode),
       ),
-      const Gap(RaynSpacing.xl),
-      Text(t.referral.accountPointer, style: RaynTypography.caption.copyWith(color: palette.textMuted)),
+      // Named, never linked. On iOS not even named: the account page offers
+      // web payment, and the app already keeps prose pointing at it off iOS
+      // (AuthUnreachableHelp, guideline 3.1.1). The reward emails link there.
+      if (!PlatformUtils.isIOS) ...[
+        const Gap(RaynSpacing.xl),
+        Text(t.referral.accountPointer, style: RaynTypography.caption.copyWith(color: palette.textMuted)),
+      ],
     ];
   }
 
