@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:hiddify/features/profile/model/config_slot.dart';
+import 'package:hiddify/features/profile/model/direct_node.dart';
 import 'package:hiddify/features/profile/model/hub_tier.dart';
 
 /// What the core reports for an exit whose URL test failed.
@@ -27,9 +28,10 @@ const hubUrlTestWindow = Duration(seconds: 10);
 /// over ints, testable without protobufs.
 ///
 /// An untested exit reports 0, which is below the threshold — so a group the
-/// core has only partly swept is deliberately NOT a verdict. Every exit dials
-/// the same hub address, differing only in the route code inside its UUID, so
-/// all of them failing is a statement about the hub rather than about any exit.
+/// core has only partly swept is deliberately NOT a verdict. Every exit but a
+/// direct node dials the same hub address, differing only in the route code
+/// inside its UUID, so all of them failing is a statement about the hub rather
+/// than about any exit.
 bool allExitsTimedOut(Iterable<int> delays) {
   if (delays.isEmpty) return false;
   return delays.every((delay) => delay >= hubUrlTestTimeout);
@@ -62,9 +64,11 @@ typedef ExitObservation = ({int delay, DateTime? testedAt});
 ///
 /// [selected] is what traffic uses now: the selector's chosen entry, whose
 /// result is its chosen location's. It raises the alarm. [all] is every
-/// location, each once. It decides: every location dials the same hub, so all
-/// of them failing a fresh test is a statement about the hub, while one of
-/// them answering proves the hub carries traffic.
+/// location that dials the hub, each once. It decides: those all dial the same
+/// hub, so all of them failing a fresh test is a statement about the hub, while
+/// one of them answering proves the hub carries traffic. A direct node has its
+/// own server, so it is in [selected] when in use and never in [all]
+/// (`isDirectNodeTag`).
 typedef UrlTestSnapshot = ({List<ExitObservation> selected, List<ExitObservation> all});
 
 /// Whether a location answered: tested, and inside the timeout.
@@ -491,6 +495,10 @@ List<DateTime> recentFlips(List<String>? raw, DateTime now) =>
 /// * **Hashed**, because this is written to a preference file and quoted in
 ///   logs. The hub address is the single most sensitive value in the config and
 ///   it must not leak through the mechanism that watches it.
+/// * **Without a direct node** ([isDirectNodeTag]). Its server is not the hub's,
+///   and it is the same in both tiers, so counting it made adding, removing or
+///   re-addressing that one node read as "the primary hub moved", and stopped
+///   the standby guard from proving the standby avoids the primary hub.
 ///
 /// Returns null when the config cannot be read as one, which callers must treat
 /// as "no opinion" rather than as "changed" — a parse failure is not evidence
@@ -504,6 +512,7 @@ String? hubDigest(String configJson) {
     final servers =
         outbounds
             .whereType<Map>()
+            .where((outbound) => !isDirectNodeTag(outbound['tag']?.toString() ?? ''))
             .map((outbound) => outbound['server'])
             .whereType<String>()
             .where((server) => server.trim().isNotEmpty)

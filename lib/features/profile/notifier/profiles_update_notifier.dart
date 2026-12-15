@@ -202,6 +202,17 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
   /// The groups in the last event from the core: what a re-test asks it to test.
   List<String> _groupTags = const [];
 
+  /// Whether the location in use was a direct node in the core's last
+  /// non-empty event (see [usesDirectNode]).
+  ///
+  /// Every hub check that probes through the location in use stands down while
+  /// it is true: the probe would measure the direct node's own server, so a dead
+  /// hub would be reported healthy and a dead direct node would fail over to a
+  /// standby that still uses it. Kept across the empty list that ends a core
+  /// session, so a failover's restart does not forget it before the core's
+  /// first event.
+  bool _usesDirectNode = false;
+
   /// Set when this session's tunnel stopped carrying traffic while the device
   /// clock was unread; cleared when a location answers or the reading is taken.
   bool _readClockWhenCoreStops = false;
@@ -236,7 +247,8 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
   /// Reacts to the core's URL-test results.
   ///
   /// The location in use timing out raises the alarm; a fresh re-test of every
-  /// location decides it. Every location dials the same hub, so all of them
+  /// location decides it. Every location but a direct node dials the same hub
+  /// (the snapshot leaves direct nodes out of the re-test), so all of them
   /// timing out says the hub is not carrying traffic, and one answering says it
   /// is. It does NOT say the hub is to blame — an offline device looks
   /// identical — which is why this ends in the same `_failOverToStandby` whose
@@ -244,6 +256,7 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
   /// and the re-test are [UrlTestWatch]'s rules.
   void _onOutboundDelays(List<OutboundGroup> groups) {
     _groupTags = [for (final group in groups) group.tag];
+    if (groups.isNotEmpty) _usesDirectNode = usesDirectNode(groups);
     _applyUrlTestStep(_urlTestWatch.observe(urlTestSnapshotOf(groups), DateTime.now()));
   }
 
@@ -327,6 +340,10 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
     // A verdict on file explains every exit timing out; the hub is not what
     // failed (§2.1 of the Worker's final handover).
     if (ref.read(accountStateNotifierProvider).blocksConnect) return;
+    // Every location timing out while the user is on a direct node is the
+    // device, or both servers at once; a standby leg would still use the same
+    // direct node, so switching hubs cannot help.
+    if (_usesDirectNode) return;
 
     final prefs = ref.read(sharedPreferencesProvider).requireValue;
     if (configSlotOf(prefs.getString(activeConfigSlotKey)) != ConfigSlot.primary) return;
@@ -628,6 +645,14 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
       return;
     }
 
+    // The probe goes through the location in use, and a direct node has its
+    // own server: the answer would be about that server, not the hub. No probe,
+    // no check recorded, no failover.
+    if (_usesDirectNode) {
+      loggy.debug("the location in use is a direct node; its probe says nothing about the hub");
+      return;
+    }
+
     if (await _tunnelCarriesTraffic(profile.url)) {
       await _recordCheck(failed: false);
       // Whatever was wrong has cleared; a later failure should get a fresh
@@ -828,6 +853,12 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
       return;
     }
     if (!await connection.startForSlot(profile)) return;
+    // Back on the primary, but the probe would go through a direct node and
+    // say nothing about the hub, so there is no verdict to record or report.
+    if (_usesDirectNode) {
+      loggy.info("back on the primary hub; the location in use is a direct node, so not probing it");
+      return;
+    }
     // A verdict about the primary hub like any other, and one of the few this
     // client gets while a block persists: every other check is suppressed on a
     // standby leg.
@@ -922,7 +953,8 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
   /// would silently fall through to a direct connection and report success for
   /// a completely dead hub.
   ///
-  /// Every exit in a profile is VLESS to the SAME hub address, differentiated
+  /// Every exit in a profile but a direct node is VLESS to the SAME hub
+  /// address (callers stand down while a direct node is in use), differentiated
   /// only by the route code in its UUID, so one fetch is a fair test of the hub
   /// rather than of any single exit.
   Future<bool> _tunnelCarriesTraffic(String url) async {

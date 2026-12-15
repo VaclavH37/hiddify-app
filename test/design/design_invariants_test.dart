@@ -1443,6 +1443,52 @@ void main() {
     }, skip: skip);
   });
 
+  group('a direct node is never evidence about the hub', () {
+    // The middleware's `EXIT-[SPECIAL] …` exit dials its own server. Counted as
+    // a hub exit it hid a dead hub from the fast path, sent the ladder's probe
+    // to the wrong server, made itself look like a hub move, and pulled
+    // Fastest users onto it. DESIGN-INVARIANTS.md#fastest-skips-direct-node
+    final dart = File('lib/features/profile/model/direct_node.dart').readAsStringSync();
+    String source(String path) => File(path).readAsStringSync().replaceAll('\r\n', '\n');
+    String body(String src, String signature) {
+      final start = src.indexOf(signature);
+      expect(start, isNonNegative, reason: '$signature not found');
+      return src.substring(start, src.indexOf('\n  }\n', start));
+    }
+
+    test('the app and the core recognise it by the same literal', () {
+      final go = File('hiddify-core/v2/config/direct_node.go');
+      if (!go.existsSync()) {
+        markTestSkipped('hiddify-core is not checked out');
+        return;
+      }
+      final goPrefix = RegExp('DirectNodeTagPrefix = "([^"]+)"').firstMatch(go.readAsStringSync())?.group(1);
+      final dartPrefix = RegExp("directNodeTagPrefix = '([^']+)'").firstMatch(dart)?.group(1);
+      expect(goPrefix, isNotNull);
+      expect(dartPrefix, goPrefix);
+    });
+
+    test('the fast path and the hub fingerprint leave it out', () {
+      expect(source('lib/features/profile/model/url_test_snapshot.dart'), contains('!isDirectNodeTag(item.tag)'));
+      expect(
+        body(source('lib/features/profile/model/hub_reachability.dart'), 'String? hubDigest('),
+        contains('isDirectNodeTag'),
+      );
+    });
+
+    test('the probes through the location in use stand down while it is in use', () {
+      final ladder = source('lib/features/profile/notifier/profiles_update_notifier.dart');
+      final check = body(ladder, 'Future<void> _checkHubReachability(');
+      expect(check.indexOf('_usesDirectNode'), allOf(isNonNegative, lessThan(check.indexOf('_tunnelCarriesTraffic('))));
+      expect(body(ladder, 'Future<void> _failOverOnUrlTestFailure('), contains('if (_usesDirectNode) return;'));
+      final back = body(ladder, 'Future<void> _restartOnPrimary(');
+      expect(
+        back.indexOf('_usesDirectNode'),
+        allOf(isNonNegative, lessThan(back.indexOf('_tunnelCarriesTrafficAfterRestart('))),
+      );
+    });
+  });
+
   test('the portable ZIP is repacked as a real zip', () {
     // Git Bash's tar is GNU tar, which ignores -a for .zip and wrote an
     // uncompressed tar under the .zip name (upstream 8aaeb368).

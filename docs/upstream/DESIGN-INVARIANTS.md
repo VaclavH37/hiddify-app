@@ -140,6 +140,31 @@ are cleared by preferences migration v8.
   `TestSelectorOffersFastestThenTheExits`, and the golden fixtures
   (`v2/config/testdata/golden/`)
 
+### <a id="fastest-skips-direct-node"></a>A direct node is never Fastest's choice, and never evidence about the hub
+
+**What a direct node is.**
+- The middleware can add one exit tagged `EXIT-[SPECIAL] …`, always last.
+- It dials its own server and egresses there; it doesn't go through the tier's hub.
+- Its tag and server are the same in the primary and standby configs.
+- The app and the core recognise it only by that tag prefix, kept as one literal on each side.
+
+**How it's handled:**
+- **Fastest server:** the url-test group (`lowest`) leaves it out. The selector keeps it, so a user can still pick it by hand.
+- **The fast path:** it isn't among the locations that judge the hub.
+- **The hub fingerprint** (`hubDigest`): it leaves its server out.
+- **The refresh ladder:** while the location in use is a direct node, the ladder doesn't probe through it or record a check. It doesn't fail over, or report a recovery, on the strength of it.
+
+**Why.** Counted as a hub exit, it did four things wrong:
+- hid a dead hub from the fast path;
+- sent the ladder's probe to the wrong server;
+- made adding or re-addressing it look like the primary hub moving;
+- let Fastest move users onto it, silently, whenever the hub died.
+
+- **Enforced by:**
+  - `hiddify-core/v2/config/direct_node_test.go`: `TestFastestSkipsTheDirectNode`, `TestDirectNodePrefixMatchesTheApp`.
+  - `test/design/design_invariants_test.dart`: "a direct node is never evidence about the hub".
+  - `test/features/profile/url_test_snapshot_test.dart` and `hub_reachability_test.dart`.
+
 ---
 
 ## Confidentiality of configuration

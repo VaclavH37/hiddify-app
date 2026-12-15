@@ -244,6 +244,45 @@ void main() {
         hubDigest(_config(['1.2.3.4'])),
       );
     });
+
+    group('leaves out a direct node', () {
+      // The middleware's `EXIT-[SPECIAL] …` exit has its own server, the same in
+      // both tiers. It is not the hub.
+      String withDirect(List<String> hubs, String direct) {
+        final config = jsonDecode(_config(hubs)) as Map<String, dynamic>;
+        (config['outbounds'] as List).add({
+          'type': 'vless',
+          'tag': 'EXIT-[SPECIAL] Tokyo, JP🇯🇵',
+          'server': direct,
+          'server_port': 443,
+        });
+        return jsonEncode(config);
+      }
+
+      test('adding one is not a move of the primary hub', () {
+        expect(hubDigest(withDirect(['1.2.3.4'], '9.8.7.6')), hubDigest(_config(['1.2.3.4'])));
+      });
+
+      test('re-addressing it is not a move either', () {
+        expect(hubDigest(withDirect(['1.2.3.4'], '9.8.7.6')), hubDigest(withDirect(['1.2.3.4'], '5.4.3.2')));
+      });
+
+      test('the hub moving still is', () {
+        expect(hubDigest(withDirect(['1.2.3.4'], '9.8.7.6')), isNot(hubDigest(withDirect(['4.3.2.1'], '9.8.7.6'))));
+      });
+
+      test('two tiers that share only the direct node differ; the same hub in both matches', () {
+        // The standby guard: primary {P, D} against standby {S, D} must pass,
+        // and against a standby that dials P must not, even when only the
+        // primary carries the direct node.
+        expect(hubDigest(withDirect(['1.2.3.4'], '9.8.7.6')), isNot(hubDigest(withDirect(['5.6.7.8'], '9.8.7.6'))));
+        expect(hubDigest(withDirect(['1.2.3.4'], '9.8.7.6')), hubDigest(_config(['1.2.3.4'])));
+      });
+
+      test('a config with only a direct node has no hub to fingerprint', () {
+        expect(hubDigest(withDirect(const [], '9.8.7.6')), isNull);
+      });
+    });
   });
 
   group('primaryHubMoved', () {

@@ -373,6 +373,11 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   /// primary, restart the core and change nothing, while every log line says it
   /// worked.
   ///
+  /// The digests leave out a direct node, whose server is the same in both
+  /// bodies (see `hubDigest`); comparing whole server sets would let a standby
+  /// that dials the primary hub through, whenever the two bodies differ only
+  /// by that node.
+  ///
   /// The middleware guards its own side (one hub address per body, and it fails
   /// closed rather than choosing between two of a tier), so this is defence in
   /// depth against a middleware bug or a misconfiguration, not a substitute for

@@ -1,3 +1,4 @@
+import 'package:hiddify/features/profile/model/direct_node.dart';
 import 'package:hiddify/features/profile/model/hub_reachability.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 
@@ -14,7 +15,10 @@ import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 ///   earlier one set. A chosen entry that is itself a group (the selector's
 ///   "lowest") carries its own chosen location's result.
 /// - all: every location once, by tag. Groups are left out, since they only
-///   repeat a member's result, and so are hidden internal outbounds.
+///   repeat a member's result, and so are hidden internal outbounds. So is a
+///   direct node: it has its own server, so its answer says nothing about the
+///   hub, and a healthy one used to make a dead hub read as alive. It stays in
+///   [selected] when it is in use, where its answer is the user's traffic.
 UrlTestSnapshot urlTestSnapshotOf(List<OutboundGroup> groups) {
   ExitObservation observed(OutboundInfo item) =>
       (delay: item.urlTestDelay, testedAt: item.hasUrlTestTime() ? item.urlTestTime.toDateTime() : null);
@@ -25,8 +29,17 @@ UrlTestSnapshot urlTestSnapshotOf(List<OutboundGroup> groups) {
     for (final item in group.items) {
       if (item.tag.contains('§hide§')) continue;
       if (item.tag == group.selected) selected.add(observed(item));
-      if (!item.isGroup) locations[item.tag] = observed(item);
+      if (!item.isGroup && !isDirectNodeTag(item.tag)) locations[item.tag] = observed(item);
     }
   }
   return (selected: selected, all: locations.values.toList());
 }
+
+/// Whether the location in use is a direct node: some group has one as its
+/// chosen entry.
+///
+/// "Fastest server" never chooses one (the core keeps them out of it), so in
+/// practice this is the user having picked it. The hub checks that probe
+/// through the location in use then measure the direct node's server, not the
+/// hub, so they stand down while it is true.
+bool usesDirectNode(List<OutboundGroup> groups) => groups.any((group) => isDirectNodeTag(group.selected));
