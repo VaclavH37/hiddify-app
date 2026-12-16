@@ -495,6 +495,7 @@
     "copyMessage": "Copiar mensagem de convite",
     "messageCopied": "Mensagem de convite copiada",
     "accountPointer": "Veja seus convites e recompensas em raynlabs.io/account.",
+    "invitesPaused": "Você poderá convidar amigos de novo quando sua assinatura estiver ativa.",
     "message": {
       "opening": "Eu uso o Rayn VPN. Cadastre-se com o meu código de convite ${code}",
       "or": "Ou"
@@ -517,8 +518,8 @@
     },
     "claim": {
       "settingsRow": "Resgatar um mês grátis",
-      "settingsRowHint": "Pelos amigos que assinaram com seu código de convite",
       "title": "Resgatar um mês grátis",
+      "sectionTitle": "Seus meses grátis",
       "needsSignIn": "Entre para resgatar os meses grátis que você ganhou convidando amigos.",
       "none": "Você não tem meses grátis para resgatar agora.",
       "rewardDays": "${days} dias grátis",

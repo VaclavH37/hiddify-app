@@ -108,6 +108,11 @@ class RenewPage extends HookConsumerWidget {
           ),
           // A lapsed App Store referrer may have a free month waiting, and
           // claiming it is a way back in (referral handover §2.1, §8.1).
+          // Shown to every lapsed iOS account, not only those with a code on
+          // file: this is the one way in for a referrer whose code the app no
+          // longer holds (sign-out clears it, and a lapsed account is never
+          // sent it again). Everyone else reaches free months from Settings →
+          // Invite friends.
           if (PlatformUtils.isIOS) ...[
             const Gap(RaynSpacing.sm),
             TextButton(

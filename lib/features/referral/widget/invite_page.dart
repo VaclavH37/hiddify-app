@@ -8,6 +8,7 @@ import 'package:hiddify/core/theme/rayn_palette.dart';
 import 'package:hiddify/core/theme/rayn_spacing.dart';
 import 'package:hiddify/core/theme/rayn_typography.dart';
 import 'package:hiddify/core/utils/share_origin.dart';
+import 'package:hiddify/core/widget/rayn_notice.dart';
 import 'package:hiddify/core/widget/rayn_page_header.dart';
 import 'package:hiddify/core/widget/rayn_page_scaffold.dart';
 import 'package:hiddify/core/widget/rayn_surface.dart';
@@ -15,19 +16,26 @@ import 'package:hiddify/core/widget/sub_page_back_button.dart';
 import 'package:hiddify/features/referral/model/invite_message.dart';
 import 'package:hiddify/features/referral/model/referral_pair.dart';
 import 'package:hiddify/features/referral/notifier/referral_notifier.dart';
+import 'package:hiddify/features/referral/widget/free_months_section.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Settings → Account → Invite friends: the subscriber's invite code, with
-/// Copy and Share (referral handover §4.2).
+/// Settings → Account → Invite friends: everything about inviting, on one
+/// screen (owner, 2026-12-16).
 ///
-/// Only the code and how it works. No counts, friends or rewards: those live
-/// on the website's account page, named here as plain text (not on iOS)
-/// because that page offers web payment, which no store build may link to.
+/// - The invite code, with Copy and Share (referral handover §4.2). While an
+///   account verdict is on file the account cannot share, so a line says
+///   invites resume once the subscription is active.
+/// - App Store build: the free months earned, with Claim (§8). They used to
+///   have their own always-visible Settings row; now they live here, where
+///   the backend's "ready to claim" email always pointed.
+/// - Elsewhere: the website's account page, named as plain text, never
+///   linked: it offers web payment, which no store build may link to. Play
+///   rewards need no claim, and the backend asked apps not to list them.
 ///
-/// Reached only while there is a code to show. If it stops being sent (two
-/// configs in a row without it, or an account verdict), the page leaves.
+/// No counts or friends anywhere. Reached only while [inviteEntryProvider]
+/// says so; when it stops, the page leaves.
 class InvitePage extends ConsumerWidget {
   const InvitePage({super.key});
 
@@ -35,10 +43,12 @@ class InvitePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final palette = context.rayn;
+    final open = ref.watch(inviteEntryProvider);
     final pair = ref.watch(visibleReferralProvider);
+    final appStore = ref.watch(appStoreBuildProvider);
 
-    ref.listen(visibleReferralProvider, (_, next) {
-      if (next == null && context.mounted) context.go(context.namedLocation('settings'));
+    ref.listen(inviteEntryProvider, (_, next) {
+      if (!next && context.mounted) context.go(context.namedLocation('settings'));
     });
 
     return RaynPageScaffold(
@@ -50,17 +60,31 @@ class InvitePage extends ConsumerWidget {
             padding: const EdgeInsets.only(top: RaynSpacing.xl, bottom: RaynSpacing.lg),
             leading: const SubPageBackButton(fallback: 'settings'),
           ),
-          if (pair != null) ..._content(context, ref, t, palette, pair),
+          if (open) ...[
+            Text(t.referral.howItWorks, style: RaynTypography.paragraph.copyWith(color: palette.textSecondary)),
+            const Gap(RaynSpacing.lg),
+            if (pair != null)
+              ..._invite(ref, t, palette, pair)
+            else
+              RaynNotice(key: const ValueKey('invites-paused'), message: t.referral.invitesPaused),
+            const Gap(RaynSpacing.xl),
+            // Named, never linked. On iOS not even named: the account page
+            // offers web payment, and the app already keeps prose pointing at
+            // it off iOS (AuthUnreachableHelp, guideline 3.1.1). The reward
+            // emails link there.
+            if (appStore)
+              const FreeMonthsSection()
+            else
+              Text(t.referral.accountPointer, style: RaynTypography.caption.copyWith(color: palette.textMuted)),
+          ],
         ],
       ),
     );
   }
 
-  List<Widget> _content(BuildContext context, WidgetRef ref, Translations t, RaynPalette palette, ReferralPair pair) {
+  List<Widget> _invite(WidgetRef ref, Translations t, RaynPalette palette, ReferralPair pair) {
     final desktop = PlatformUtils.isDesktop;
     return [
-      Text(t.referral.howItWorks, style: RaynTypography.paragraph.copyWith(color: palette.textSecondary)),
-      const Gap(RaynSpacing.lg),
       RaynSurface(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,21 +116,6 @@ class InvitePage extends ConsumerWidget {
         icon: const Icon(Icons.content_copy_rounded),
         label: Text(t.referral.copyCode),
       ),
-      // The claim lives in Settings too; this is the way there from here.
-      if (PlatformUtils.isIOS) ...[
-        const Gap(RaynSpacing.md),
-        TextButton(
-          onPressed: () => context.go(context.namedLocation('claim')),
-          child: Text(t.referral.claim.settingsRow),
-        ),
-      ],
-      // Named, never linked. On iOS not even named: the account page offers
-      // web payment, and the app already keeps prose pointing at it off iOS
-      // (AuthUnreachableHelp, guideline 3.1.1). The reward emails link there.
-      if (!PlatformUtils.isIOS) ...[
-        const Gap(RaynSpacing.xl),
-        Text(t.referral.accountPointer, style: RaynTypography.caption.copyWith(color: palette.textMuted)),
-      ],
     ];
   }
 

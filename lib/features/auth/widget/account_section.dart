@@ -65,9 +65,10 @@ class AccountSection extends ConsumerWidget {
     // "Plan expiry: <date>" beside a lapsed plan would read as still valid.
     final account = ref.watch(accountStateNotifierProvider);
     final blocked = account.blocksConnect;
-    // Only while the middleware is sending an invite code; otherwise nothing,
-    // not a "subscribe to invite" line: the app cannot tell why it is absent.
-    final canInvite = ref.watch(visibleReferralProvider) != null;
+    // Only for an account with an invite code on file (on iOS also once it has
+    // lapsed, to claim free months); otherwise nothing, not a "subscribe to
+    // invite" line: the app cannot tell why the code is absent.
+    final canInvite = ref.watch(inviteEntryProvider);
     final subInfoLine = switch (account) {
       // A refund ends access before the paid period does; that day is the one
       // to show, never the future expiry.
@@ -120,19 +121,10 @@ class AccountSection extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.go(context.namedLocation('invite')),
               ),
-            // Claim a free month — iOS only, and always here, whatever the
-            // invite code: a referrer whose plan lapsed gets no code but may
-            // still have a month to claim, and claiming is how they come back
-            // with it (referral handover §8.1). Play rewards need no claim.
-            if (PlatformUtils.isIOS)
-              RaynSettingsTile(
-                leading: Icons.redeem_rounded,
-                title: t.referral.claim.settingsRow,
-                subtitle: t.referral.claim.settingsRowHint,
-                enabled: !logoutLoading,
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.go(context.namedLocation('claim')),
-              ),
+            // No separate "Claim a free month" row (owner, 2026-12-16): free
+            // months are on the invite screen above, which stays reachable on
+            // iOS after a plan lapses. The renewal screen links to the claim
+            // for a lapsed referrer the app holds no code for.
             // Offer converting a plan that does not renew itself — a legacy
             // web-paid one, or a backend trial — to an auto-renewing store
             // subscription. Hidden once the provider is already store-managed:

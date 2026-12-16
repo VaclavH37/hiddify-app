@@ -495,6 +495,7 @@
     "copyMessage": "复制邀请信息",
     "messageCopied": "邀请信息已复制",
     "accountPointer": "在 raynlabs.io/account 查看您的邀请和奖励。",
+    "invitesPaused": "订阅恢复有效后，您即可再次邀请好友。",
     "message": {
       "opening": "我在用 Rayn VPN，注册时填写我的邀请码 ${code}",
       "or": "或"
@@ -517,8 +518,8 @@
     },
     "claim": {
       "settingsRow": "领取一个月免费使用",
-      "settingsRowHint": "因好友使用您的邀请码订阅而获得",
       "title": "领取一个月免费使用",
+      "sectionTitle": "您的免费月份",
       "needsSignIn": "登录后即可领取通过邀请好友获得的免费月份。",
       "none": "您目前没有可领取的免费月份。",
       "rewardDays": "${days} 天免费",

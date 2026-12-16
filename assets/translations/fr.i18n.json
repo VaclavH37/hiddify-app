@@ -495,6 +495,7 @@
     "copyMessage": "Copier le message d'invitation",
     "messageCopied": "Message d'invitation copié",
     "accountPointer": "Retrouvez vos invitations et vos récompenses sur raynlabs.io/account.",
+    "invitesPaused": "Vous pourrez de nouveau inviter des amis une fois votre abonnement actif.",
     "message": {
       "opening": "J'utilise Rayn VPN. Inscris-toi avec mon code d'invitation ${code}",
       "or": "Ou"
@@ -517,8 +518,8 @@
     },
     "claim": {
       "settingsRow": "Obtenir un mois gratuit",
-      "settingsRowHint": "Pour les amis abonnés avec votre code d'invitation",
       "title": "Obtenir un mois gratuit",
+      "sectionTitle": "Vos mois gratuits",
       "needsSignIn": "Connectez-vous pour obtenir les mois gratuits gagnés en invitant vos amis.",
       "none": "Vous n'avez aucun mois gratuit à obtenir pour le moment.",
       "rewardDays": "${days} jours gratuits",

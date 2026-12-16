@@ -495,6 +495,7 @@
     "copyMessage": "Salin pesan undangan",
     "messageCopied": "Pesan undangan disalin",
     "accountPointer": "Lihat undangan dan hadiah Anda di raynlabs.io/account.",
+    "invitesPaused": "Anda dapat mengundang teman lagi setelah langganan Anda aktif.",
     "message": {
       "opening": "Saya pakai Rayn VPN. Daftar dengan kode undangan saya ${code}",
       "or": "Atau"
@@ -517,8 +518,8 @@
     },
     "claim": {
       "settingsRow": "Klaim satu bulan gratis",
-      "settingsRowHint": "Untuk teman yang berlangganan dengan kode undangan Anda",
       "title": "Klaim satu bulan gratis",
+      "sectionTitle": "Bulan gratis Anda",
       "needsSignIn": "Masuk untuk mengklaim bulan gratis yang Anda peroleh dengan mengundang teman.",
       "none": "Saat ini Anda tidak punya bulan gratis untuk diklaim.",
       "rewardDays": "${days} hari gratis",

@@ -495,6 +495,7 @@
     "copyMessage": "Davet mesajını kopyala",
     "messageCopied": "Davet mesajı kopyalandı",
     "accountPointer": "Davetlerinizi ve ödüllerinizi raynlabs.io/account adresinde görebilirsiniz.",
+    "invitesPaused": "Aboneliğiniz etkin olduğunda arkadaşlarınızı yeniden davet edebilirsiniz.",
     "message": {
       "opening": "Rayn VPN kullanıyorum. Davet kodumla kaydol: ${code}",
       "or": "Ya da"
@@ -517,8 +518,8 @@
     },
     "claim": {
       "settingsRow": "Bir ay ücretsiz alın",
-      "settingsRowHint": "Davet kodunuzla abone olan arkadaşlarınız için",
       "title": "Bir ay ücretsiz alın",
+      "sectionTitle": "Ücretsiz aylarınız",
       "needsSignIn": "Arkadaşlarınızı davet ederek kazandığınız ücretsiz ayları almak için oturum açın.",
       "none": "Şu anda alınabilecek ücretsiz ayınız yok.",
       "rewardDays": "${days} gün ücretsiz",

@@ -495,6 +495,7 @@
     "copyMessage": "Copy invite message",
     "messageCopied": "Invite message copied",
     "accountPointer": "See your invites and rewards at raynlabs.io/account.",
+    "invitesPaused": "You can invite friends again once your subscription is active.",
     "message": {
       "opening": "I use Rayn VPN. Sign up with my invite code ${code}",
       "or": "Or"
@@ -517,8 +518,8 @@
     },
     "claim": {
       "settingsRow": "Claim a free month",
-      "settingsRowHint": "For friends who subscribed with your invite code",
       "title": "Claim a free month",
+      "sectionTitle": "Your free months",
       "needsSignIn": "Sign in to claim the free months you've earned by inviting friends.",
       "none": "You have no free months to claim right now.",
       "rewardDays": "${days} free days",

@@ -495,6 +495,7 @@
     "copyMessage": "Copiar mensaje de invitación",
     "messageCopied": "Mensaje de invitación copiado",
     "accountPointer": "Consulta tus invitaciones y recompensas en raynlabs.io/account.",
+    "invitesPaused": "Podrás volver a invitar a tus amigos cuando tu suscripción esté activa.",
     "message": {
       "opening": "Uso Rayn VPN. Regístrate con mi código de invitación ${code}",
       "or": "O"
@@ -517,8 +518,8 @@
     },
     "claim": {
       "settingsRow": "Reclama un mes gratis",
-      "settingsRowHint": "Por los amigos que se suscribieron con tu código",
       "title": "Reclama un mes gratis",
+      "sectionTitle": "Tus meses gratis",
       "needsSignIn": "Inicia sesión para reclamar los meses gratis que has ganado invitando a amigos.",
       "none": "No tienes meses gratis para reclamar ahora mismo.",
       "rewardDays": "${days} días gratis",

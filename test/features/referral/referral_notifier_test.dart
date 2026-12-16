@@ -31,7 +31,7 @@ void main() {
   late _AccountState accountState;
   late ProviderContainer container;
 
-  Future<void> start({Map<String, Object> stored = const {}}) async {
+  Future<void> start({Map<String, Object> stored = const {}, bool appStore = false}) async {
     SharedPreferences.setMockInitialValues(stored);
     active = StreamController<ProfileEntity?>.broadcast();
     accountState = _AccountState();
@@ -40,6 +40,7 @@ void main() {
         sharedPreferencesProvider.overrideWith((ref) => SharedPreferences.getInstance()),
         activeProfileProvider.overrideWith(() => _ActiveProfile(active.stream)),
         accountStateNotifierProvider.overrideWith(() => accountState),
+        appStoreBuildProvider.overrideWithValue(appStore),
       ],
     );
     addTearDown(() async {
@@ -47,9 +48,10 @@ void main() {
       await active.close();
     });
     await container.read(sharedPreferencesProvider.future);
-    // Keep both alive and listening for the whole test.
+    // Keep them alive and listening for the whole test.
     container.listen(referralNotifierProvider, (_, _) {});
     container.listen(visibleReferralProvider, (_, _) {});
+    container.listen(inviteEntryProvider, (_, _) {});
   }
 
   Future<void> activate(ProfileEntity? p) async {
@@ -127,6 +129,61 @@ void main() {
     await notifier().clear();
     expect(container.read(visibleReferralProvider), isNull);
     expect((await SharedPreferences.getInstance()).getString(ReferralStore.key), isNull);
+  });
+
+  // Settings → Invite friends is also where free months are claimed on iOS
+  // (owner, 2026-12-16), replacing an always-visible "Claim a free month" row.
+  group('the Settings entry', () {
+    for (final appStore in [false, true]) {
+      final build = appStore ? 'App Store' : 'other';
+
+      test('$build build: only for an account with a code on file', () async {
+        await start(appStore: appStore);
+        await activate(profile('p1'));
+        expect(container.read(inviteEntryProvider), isFalse, reason: 'never had a code: nothing to share or claim');
+        await notifier().observeConfig((profileId: 'p1', accountId: account, pair: pair));
+        expect(container.read(inviteEntryProvider), isTrue);
+      });
+
+      test('$build build: two configs without the code remove it', () async {
+        await start(appStore: appStore);
+        await activate(profile('p1'));
+        await notifier().observeConfig((profileId: 'p1', accountId: account, pair: pair));
+        await notifier().observeConfig((profileId: 'p1', accountId: account, pair: null));
+        await notifier().observeConfig((profileId: 'p1', accountId: account, pair: null));
+        expect(container.read(inviteEntryProvider), isFalse);
+      });
+
+      test('$build build: logout removes it', () async {
+        await start(appStore: appStore);
+        await activate(profile('p1'));
+        await notifier().observeConfig((profileId: 'p1', accountId: account, pair: pair));
+        await notifier().clear();
+        expect(container.read(inviteEntryProvider), isFalse);
+      });
+    }
+
+    test('App Store build: a lapsed referrer keeps it, to claim free months, but has nothing to share', () async {
+      await start(appStore: true);
+      await activate(profile('p1'));
+      await notifier().observeConfig((profileId: 'p1', accountId: account, pair: pair));
+      accountState.set(AccountExpired(details: AccountExpiry.none, detectedAt: DateTime.utc(2026, 12)));
+      expect(container.read(inviteEntryProvider), isTrue);
+      expect(container.read(visibleReferralProvider), isNull);
+    });
+
+    test(
+      'other builds: a lapsed account loses it, since Play rewards need no claim; renewing brings it back',
+      () async {
+        await start();
+        await activate(profile('p1'));
+        await notifier().observeConfig((profileId: 'p1', accountId: account, pair: pair));
+        accountState.set(AccountExpired(details: AccountExpiry.none, detectedAt: DateTime.utc(2026, 12)));
+        expect(container.read(inviteEntryProvider), isFalse);
+        accountState.set(const AccountActive());
+        expect(container.read(inviteEntryProvider), isTrue);
+      },
+    );
   });
 }
 

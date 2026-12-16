@@ -6,6 +6,7 @@ import 'package:hiddify/features/referral/data/referral_store.dart';
 import 'package:hiddify/features/referral/model/referral_pair.dart';
 import 'package:hiddify/features/referral/model/referral_state.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -63,9 +64,15 @@ class ReferralNotifier extends _$ReferralNotifier with AppLogger {
   }
 }
 
-/// The code the invite screen and its Settings row show, or null for none.
+/// Whether this is the App Store build. There, free months are claimed in the
+/// app (referral handover §8) and the website's account page is never named
+/// (guideline 3.1.1). A provider so tests can say "iOS".
+@Riverpod(keepAlive: true)
+bool appStoreBuild(Ref ref) => PlatformUtils.isIOS;
+
+/// The code the invite screen offers to share, or null for none.
 ///
-/// Hidden while an account verdict is on file. An expired or unavailable
+/// Null while an account verdict is on file. An expired or unavailable
 /// account cannot share, and the middleware sends no pair on a verdict, so the
 /// stored one would otherwise stay up for as long as the account stays
 /// lapsed. Display only: the stored state and its misses are left alone, so
@@ -74,4 +81,25 @@ class ReferralNotifier extends _$ReferralNotifier with AppLogger {
 ReferralPair? visibleReferral(Ref ref) {
   if (ref.watch(accountStateNotifierProvider.select((account) => account.blocksConnect))) return null;
   return ref.watch(referralNotifierProvider)?.pair;
+}
+
+/// Whether Settings → Account shows "Invite friends", and whether the invite
+/// screen may stay open.
+///
+/// Only for an account with an invite code on file: someone who never had
+/// one can have invited nobody, so has neither a code to share nor a free
+/// month to claim. On the App Store build also while a verdict blocks the
+/// account: the screen is where free months are claimed, and a referrer whose
+/// plan lapsed may still have one (handover §8.1). The stored code survives
+/// a lapse, because verdicts are not misses (C4). Elsewhere a lapsed account
+/// has nothing to do there: Play rewards need no claim.
+///
+/// This replaces the always-visible "Claim a free month" row (owner,
+/// 2026-12-16). The renewal screen keeps a link to the claim for a lapsed
+/// referrer the app holds no code for (after a sign-out or a reinstall).
+@riverpod
+bool inviteEntry(Ref ref) {
+  if (ref.watch(referralNotifierProvider) == null) return false;
+  if (ref.watch(appStoreBuildProvider)) return true;
+  return !ref.watch(accountStateNotifierProvider.select((account) => account.blocksConnect));
 }
