@@ -24,9 +24,9 @@ EvaluationResult evaluateNotifications({
   // token-import users / non-Play plans → the standard expiry-reminder path.
   String? paymentProvider,
   // MW `subscription-auto-renew` config header. `false` = a store plan the
-  // user has cancelled: it will lapse, so it gets the countdown, not the
-  // "renews tomorrow" heads-up. Null = unknown (the header is absent until the
-  // backend ships it) and keeps the store plan on the renewal path.
+  // user has cancelled: it will lapse, so it gets the countdown. Null = unknown
+  // (the header is sent only when known) and keeps the store plan on the
+  // renewing path, which raises nothing.
   bool? autoRenew,
 }) {
   final toCreate = <PendingNotification>[];
@@ -38,35 +38,31 @@ EvaluationResult evaluateNotifications({
   // be moved to the slower hub, which is the one thing this design does not
   // want them to know. Consumption is still parsed and stored; nothing reads it.
 
-  // ---- Subscription expiry / store renewal ----
+  // ---- Subscription expiry ----
+  //
+  // A store plan that renews itself raises nothing: its `expire` is a renewal
+  // date, not an end date. There used to be a "renews tomorrow, no action
+  // needed" notice the day before each renewal. It was removed (owner,
+  // 2026-12-16): it reached the subscriber at the one moment cancelling still
+  // saves money, asked nothing of anyone who stays, and the stores send their
+  // own renewal reminders. When the auto-renew flag is unknown it was also
+  // wrong for a plan already cancelled.
   final daysRemaining = subInfo.expire.difference(now).inDays;
   // `> 365` also covers the parser's "infinite" expiry sentinel.
   final nonExpiring = daysRemaining > 365;
-  if (!nonExpiring) {
+  if (!nonExpiring && !renewsItself(provider: paymentProvider, autoRenew: autoRenew)) {
+    // Will lapse (web billing, a trial, or a cancelled store plan): remind
+    // within 7 days of expiry, once per calendar day. Subscription extended or
+    // changed → reset the per-day marker so the next approach reminds again.
     final anchorKey = subInfo.expire.toIso8601String();
-    if (renewsItself(provider: paymentProvider, autoRenew: autoRenew)) {
-      // Auto-renewing plans don't "expire" — suppress the countdown and instead
-      // give one heads-up the day before the renewal date (on a store plan the
-      // `expire` field IS the renewal date). Deduped once per anchor: when the
-      // sub renews, `expire` advances, the anchor differs, and it's eligible
-      // again next cycle.
-      if (daysRemaining == 1 && next.renewalFiredAnchor != anchorKey) {
-        toCreate.add((kind: NotificationKind.renewalReminder, thresholdValue: 1));
-        next = next.copyWith(renewalFiredAnchor: anchorKey);
-      }
-    } else {
-      // Non-auto-renewing: remind within 7 days of expiry, once per calendar day.
-      // Subscription extended / changed → reset the per-day marker so the next
-      // approach to expiry reminds again.
-      if (next.expiryAnchorKey != anchorKey) {
-        next = next.copyWith(expiryAnchorKey: anchorKey, expiryLastFiredDay: null);
-      }
-      if (daysRemaining >= 0 && daysRemaining <= 7) {
-        final today = _dayKey(now);
-        if (next.expiryLastFiredDay != today) {
-          toCreate.add((kind: NotificationKind.expiryReminder, thresholdValue: daysRemaining));
-          next = next.copyWith(expiryLastFiredDay: today);
-        }
+    if (next.expiryAnchorKey != anchorKey) {
+      next = next.copyWith(expiryAnchorKey: anchorKey, expiryLastFiredDay: null);
+    }
+    if (daysRemaining >= 0 && daysRemaining <= 7) {
+      final today = _dayKey(now);
+      if (next.expiryLastFiredDay != today) {
+        toCreate.add((kind: NotificationKind.expiryReminder, thresholdValue: daysRemaining));
+        next = next.copyWith(expiryLastFiredDay: today);
       }
     }
   }

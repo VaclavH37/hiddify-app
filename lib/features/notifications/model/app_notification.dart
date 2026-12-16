@@ -13,12 +13,13 @@ part 'app_notification.freezed.dart';
 /// by NAME and would throw on one it no longer knows.
 enum NotificationKind {
   /// Subscription is within a week of expiring (fires once per day). Only for
-  /// non-auto-renewing plans; Google Play subscribers get [renewalReminder]
-  /// instead.
+  /// plans that will lapse; a store plan that renews itself gets nothing.
   expiryReminder,
 
-  /// Google Play (auto-renewing) subscription renews tomorrow — a single
-  /// heads-up the day before the renewal date, in place of the expiry countdown.
+  /// The old store "renews tomorrow, no action needed" notice. NO LONGER
+  /// CREATED (removed 2026-12-16, see `evaluateNotifications`). Kept, with its
+  /// copy, because `textEnum` resolves rows by NAME: rows already in users'
+  /// inboxes must still load and render.
   renewalReminder,
 
   /// The account has lapsed with no renewal available — raised by the refresh

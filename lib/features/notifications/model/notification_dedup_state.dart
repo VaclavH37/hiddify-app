@@ -11,9 +11,10 @@ part 'notification_dedup_state.g.dart';
 /// when the active profile changes.
 ///
 /// The quota markers (`quotaPeriodKey`, `quota80Fired` and friends) were
-/// removed with the quota notifications. Blobs written by an older build still
-/// carry them; `fromJson` ignores unknown keys and the store falls back to a
-/// fresh state on any parse failure, so no migration is needed here.
+/// removed with the quota notifications, and `renewalFiredAnchor` with the
+/// store "renews tomorrow" notice. Blobs written by an older build still carry
+/// them; `fromJson` ignores unknown keys and the store falls back to a fresh
+/// state on any parse failure, so no migration is needed here.
 @freezed
 class NotificationDedupState with _$NotificationDedupState {
   const factory NotificationDedupState({
@@ -25,10 +26,6 @@ class NotificationDedupState with _$NotificationDedupState {
     String? expiryAnchorKey,
     // yyyy-MM-dd of the last expiry reminder, so it fires at most once per day.
     String? expiryLastFiredDay,
-    // ISO8601 `expire` (== renewal date) for which the Google Play "renews
-    // tomorrow" reminder already fired. When the sub renews, `expire` advances,
-    // this no longer matches, and the reminder is eligible again next cycle.
-    String? renewalFiredAnchor,
   }) = _NotificationDedupState;
 
   factory NotificationDedupState.fromJson(Map<String, Object?> json) => _$NotificationDedupStateFromJson(json);

@@ -14,8 +14,8 @@ library;
 /// Three behaviours hang off this, and all three are wrong for a store-managed
 /// plan if it returns false:
 ///  - the `expire` date is a *renewal* date, not an expiry date;
-///  - renewal is automatic, so we show one heads-up rather than a 7-day
-///    expiry countdown;
+///  - renewal is automatic, so there is no 7-day expiry countdown (and no
+///    renewal notice either; the stores send their own);
 ///  - a "Manage subscription" deep link exists, and offering a *second* store
 ///    subscription would charge the user twice for the same account — neither
 ///    store will refund that on our behalf.

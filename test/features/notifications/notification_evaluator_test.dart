@@ -123,7 +123,7 @@ void main() {
       expect(r.toCreate.single.thresholdValue, 7);
     });
 
-    test('a cancelled store plan never gets the "renews tomorrow" heads-up', () {
+    test('a cancelled store plan is still counted down the day before it ends', () {
       final r = evaluateNotifications(
         subInfo: sub(expire: now.add(const Duration(days: 1))),
         state: const NotificationDedupState(),
@@ -132,9 +132,10 @@ void main() {
         autoRenew: false,
       );
       expect(kinds(r), {NotificationKind.expiryReminder});
+      expect(r.toCreate.single.thresholdValue, 1);
     });
 
-    test('an absent flag is unknown and keeps the renewal path', () {
+    test('an absent flag is unknown and keeps the plan on the renewing path, which raises nothing', () {
       for (final autoRenew in [null, true]) {
         final r = evaluateNotifications(
           subInfo: sub(expire: now.add(const Duration(days: 1))),
@@ -143,7 +144,7 @@ void main() {
           paymentProvider: 'google_play',
           autoRenew: autoRenew,
         );
-        expect(kinds(r), {NotificationKind.renewalReminder}, reason: '$autoRenew');
+        expect(r.toCreate, isEmpty, reason: '$autoRenew');
       }
     });
 
@@ -159,51 +160,39 @@ void main() {
     });
   });
 
-  group('store renewal reminder', () {
-    test('fires the day before renewal (1 day out)', () {
-      final expire = now.add(const Duration(days: 1));
-      final r = evaluateNotifications(
-        subInfo: sub(expire: expire),
-        state: const NotificationDedupState(),
-        now: now,
-        paymentProvider: 'google_play',
-      );
-      expect(kinds(r), {NotificationKind.renewalReminder});
-      expect(r.toCreate.single.thresholdValue, 1);
-      expect(r.nextState.renewalFiredAnchor, expire.toIso8601String());
+  group('store plan that renews itself', () {
+    // There is no "renews tomorrow" notice (removed 2026-12-16): it reached the
+    // subscriber at the one moment cancelling still saves money, and the stores
+    // send their own renewal reminders. A renewing store plan raises nothing on
+    // any day of its cycle.
+    test('raises nothing on any day up to the renewal, on either store', () {
+      for (final provider in ['google_play', 'app_store']) {
+        for (var days = 0; days <= 8; days++) {
+          final r = evaluateNotifications(
+            subInfo: sub(expire: now.add(Duration(days: days))),
+            state: const NotificationDedupState(),
+            now: now,
+            paymentProvider: provider,
+          );
+          expect(r.toCreate, isEmpty, reason: '$provider, $days day(s) out');
+          expect(r.nextState, const NotificationDedupState(), reason: '$provider, $days day(s) out');
+        }
+      }
     });
 
-    test('does not fire earlier than the day before (2 days out)', () {
-      final r = evaluateNotifications(
-        subInfo: sub(expire: now.add(const Duration(days: 2))),
-        state: const NotificationDedupState(),
-        now: now,
-        paymentProvider: 'google_play',
-      );
-      expect(r.toCreate, isEmpty);
-    });
-
-    test('does not repeat once fired for the same renewal anchor', () {
-      final expire = now.add(const Duration(days: 1));
-      final r = evaluateNotifications(
-        subInfo: sub(expire: expire),
-        state: NotificationDedupState(renewalFiredAnchor: expire.toIso8601String()),
-        now: now,
-        paymentProvider: 'google_play',
-      );
-      expect(r.toCreate, isEmpty);
-    });
-
-    test('fires again after the sub renews (anchor advanced)', () {
-      final expire = now.add(const Duration(days: 1));
-      final r = evaluateNotifications(
-        subInfo: sub(expire: expire),
-        // Marker still points at last cycle's (now-past) renewal date.
-        state: NotificationDedupState(renewalFiredAnchor: now.subtract(const Duration(days: 29)).toIso8601String()),
-        now: now,
-        paymentProvider: 'google_play',
-      );
-      expect(kinds(r), {NotificationKind.renewalReminder});
+    test('never creates the retired renewal notice', () {
+      for (final autoRenew in [null, true, false]) {
+        for (final provider in ['google_play', 'app_store', 'nowpayments', null]) {
+          final r = evaluateNotifications(
+            subInfo: sub(expire: now.add(const Duration(days: 1))),
+            state: const NotificationDedupState(),
+            now: now,
+            paymentProvider: provider,
+            autoRenew: autoRenew,
+          );
+          expect(kinds(r), isNot(contains(NotificationKind.renewalReminder)), reason: '$provider, $autoRenew');
+        }
+      }
     });
 
     test('a non-store provider at 1 day out still gets the expiry reminder', () {
@@ -216,20 +205,10 @@ void main() {
       expect(kinds(r), {NotificationKind.expiryReminder});
     });
 
-    test('app_store renews, so it gets the reminder and not the countdown', () {
+    test('app_store suppresses the 7-day countdown', () {
       // The App Store manages renewal exactly as Play does, so `expire` is a
       // renewal date. Reading it as an expiry would tell a paying subscriber
       // their plan is about to lapse every single billing cycle.
-      final r = evaluateNotifications(
-        subInfo: sub(expire: now.add(const Duration(days: 1))),
-        state: const NotificationDedupState(),
-        now: now,
-        paymentProvider: 'app_store',
-      );
-      expect(kinds(r), {NotificationKind.renewalReminder});
-    });
-
-    test('app_store suppresses the 7-day countdown', () {
       final r = evaluateNotifications(
         subInfo: sub(expire: now.add(const Duration(days: 5))),
         state: const NotificationDedupState(),
