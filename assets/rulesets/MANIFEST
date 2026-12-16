@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "version": "2026-11-23T14:04:33Z",
-  "fetched_at": "2026-11-23T14:04:33Z",
+  "version": "2026-12-16T11:28:42Z",
+  "fetched_at": "2026-12-16T11:28:42Z",
   "upstream_commit": {
-    "geosite": "5aaee1644aa27fbd118aa07e68054d8e4744a3a6",
-    "geoip": "66c864fcfe1535549e0658569cb514dbd35756ba",
-    "blocklists": "2f8b6d46359b96baa577c3db039dee11a1183a9a"
+    "geosite": "b3225c8972815c6cb619d25bee3886332cdeb859",
+    "geoip": "c948ee42f8a031c96bda72b172dc97a9906083d5",
+    "blocklists": "f1ffda006ba9d8fafd222600702e54af357a9a7e"
   },
   "files": [
     {"name": "direct-private.srs", "sha256": "43b88d96f4e19d1c96d7fd1433cae948124240c475757cea2dc828b339fb38e1", "size": 784},
     {"name": "direct-apple.srs", "sha256": "84069713a819fb51271b45b54e28b005368e330d7c4d5d8acd28d7df0a04c8a1", "size": 2365},
-    {"name": "direct-regional-sites.srs", "sha256": "598132c8c54dd700dbd485557bff67bbf83a2612f1c67791f35de897bd62a76a", "size": 60343},
-    {"name": "direct-regional-ips.srs", "sha256": "29ed29ad2fee7a60dc1a94d73d6812a277e02aff46822689c8368be9caf45ed8", "size": 34259},
-    {"name": "block-ads.srs", "sha256": "abce25204f94795edd440212b399de7eb68d1f9ae47a446bb8df653bfdc0131e", "size": 822503},
-    {"name": "block-malware.srs", "sha256": "c60ffaf57a701c4d790feac06b8acaadd6ac015bbd33ac5edbc09853292185e5", "size": 8170},
-    {"name": "block-phishing.srs", "sha256": "1316294c17331d2c49d4b6b9c66f0c9ffb41fe913d780fffcc4e03bdcd7cce67", "size": 215456},
+    {"name": "direct-regional-sites.srs", "sha256": "08da0e0750380159206a94901d76868e79e2b52928e357978c78a185c5c241e2", "size": 60953},
+    {"name": "direct-regional-ips.srs", "sha256": "d6e50145ad38551756968453daa4477a4b8446870db93d4720fe1a2e5a390592", "size": 36036},
+    {"name": "block-ads.srs", "sha256": "c09434dcd5faf66eca9658b7d7d9d9b338a2937a57019beeb4a66fdbd27a2fe4", "size": 822787},
+    {"name": "block-malware.srs", "sha256": "84b0e1e23c79f86e905d0e6b74ea735c3099c16a536826485b95f4da09c99957", "size": 8581},
+    {"name": "block-phishing.srs", "sha256": "58800bc8f7f9f051bbf4fed8e428503c93ae5831a07840cd3a52e3bd85bc8e5d", "size": 201232},
     {"name": "block-cryptominers.srs", "sha256": "c4ea85d329cab457cf268cd4d337d6fb1945d3925fe5381f5ea4e063b38e5360", "size": 3294},
-    {"name": "block-malware-ips.srs", "sha256": "19b51fb4cfc836c82eb3709c826535d935ec631f1f7237e23278a0ff482133a7", "size": 4959},
-    {"name": "block-phishing-ips.srs", "sha256": "9db6f4b3516898124e3f40ae34072ad9c87d3fcb672caa5f44acb660b116a063", "size": 219}
+    {"name": "block-malware-ips.srs", "sha256": "ee7f46c5611d0d85ca60621506fbbbe0051cd047e6c71c0568b7ced8e321abc1", "size": 5541},
+    {"name": "block-phishing-ips.srs", "sha256": "e60c21caad69c6e605c03baa8e692e8db99445fcf3733281bde338b6dcc04541", "size": 198}
   ]
 }
