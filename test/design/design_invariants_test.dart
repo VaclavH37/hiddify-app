@@ -1318,6 +1318,43 @@ void main() {
     });
   });
 
+  group('an Android disconnect never blocks the main thread', () {
+    // Mobile.close waits for local connections that are still being set up, and
+    // Dart, which opens them, runs on the main thread. Called from there it
+    // froze the app for 120 s, gRPC's default limit, on about half of all
+    // disconnects on an emulator (1.6.7).
+    final box = File(
+      'android/app/src/main/kotlin/com/raynlabs/app/bg/BoxService.kt',
+    ).readAsStringSync().replaceAll('\r\n', '\n');
+    final stop = box.substring(
+      box.indexOf('private fun stopService()'),
+      box.indexOf('private suspend fun stopAndAlert('),
+    );
+
+    test('the core is closed on the IO dispatcher, before the switch to Main', () {
+      expect('Mobile.close('.allMatches(box).length, 1);
+      final io = stop.indexOf('GlobalScope.launch(Dispatchers.IO) {');
+      final close = stop.indexOf('Mobile.close(4L)');
+      final main = stop.indexOf('withContext(Dispatchers.Main) {');
+      expect(io, isNonNegative);
+      expect(close, greaterThan(io));
+      expect(main, greaterThan(close));
+    });
+
+    test('a second stop during a stop does nothing', () {
+      expect(stop, contains('if (status.value == Status.Stopped || status.value == Status.Stopping) return'));
+    });
+
+    test('the core gives a half-open connection seconds, not two minutes', () {
+      final server = File('hiddify-core/v2/hcore/grpc_server.go');
+      if (!server.existsSync()) return markTestSkipped('hiddify-core is not checked out');
+      final go = server.readAsStringSync();
+      expect(go, contains('var handshakeTimeout = 5 * time.Second'));
+      // One per server StartGrpcServerByMode can create.
+      expect('grpc.ConnectionTimeout(handshakeTimeout)'.allMatches(go).length, 3);
+    });
+  });
+
   group('one Flutter, pinned', () {
     // The Mac ran an older Flutter than the PC, and nothing said so: its
     // `flutter pub get` quietly moved the packages Flutter pins itself

@@ -309,7 +309,9 @@ class BoxService(
     }
 
     private fun stopService() {
-        if (status.value == Status.Stopped) return
+        // Stopping too: a revoke during a stop would close the core a second time, after the
+        // status says Stopped, and by then it could be the next connection's core.
+        if (status.value == Status.Stopped || status.value == Status.Stopping) return
         status.value = Status.Stopping
         if (receiverRegistered) {
             service.unregisterReceiver(receiver)
@@ -341,9 +343,13 @@ class BoxService(
 //                Seq.destroyRef(refnum)
 //            }
 //            commandServer = null
+            if (activePlatformInterface === platformInterface) activePlatformInterface = null
+            // Never on the main thread. The core waits here for local connections that are still
+            // being set up, and Dart runs on the main thread: its own check that the port has
+            // closed (waitUntilPort) opens one, which it could then neither finish nor drop. The
+            // app froze for two minutes, until the core gave up on that connection.
+            Mobile.close(4L)
             withContext(Dispatchers.Main) {
-                if (activePlatformInterface === platformInterface) activePlatformInterface = null
-                Mobile.close(4L)
                 status.value = Status.Stopped
                 service.stopSelf()
             }
