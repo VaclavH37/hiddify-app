@@ -234,8 +234,11 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
           .flatMap(
             (overridedOptions) => TaskEither.tryCatch(() async {
               _configOptionsSnapshot = overridedOptions;
-              await singbox.changeOptions(overridedOptions).run();
-              return unit;
+              // A failure here ends the connect. It used to be dropped, and the
+              // core then started from whatever options it had: the defaults,
+              // in a fresh process, and those have no tunnel.
+              final applied = await singbox.changeOptions(overridedOptions).run();
+              return applied.getOrElse((message) => throw ConnectionFailure.unexpected(message));
             }, (err, st) => err is ConnectionFailure ? err : ConnectionFailure.unexpected(err, st)),
           );
 }
