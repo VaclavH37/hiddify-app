@@ -36,22 +36,53 @@ class RaynPageHeader extends StatelessWidget {
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: RaynSpacing.sm)],
           Expanded(
-            child: Text(title, style: RaynTypography.display.copyWith(color: palette.textPrimary)),
+            child: _WholeWordTitle(title, style: RaynTypography.display.copyWith(color: palette.textPrimary)),
           ),
           if (trailing.isNotEmpty) ...[
             const SizedBox(width: RaynSpacing.md),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (int i = 0; i < trailing.length; i++) ...[
-                  if (i > 0) const SizedBox(width: RaynSpacing.sm),
-                  trailing[i],
-                ],
-              ],
-            ),
+            // No gap between them: each action is a 48 dp button with its own
+            // padding, and the title needs the room.
+            Row(mainAxisSize: MainAxisSize.min, children: trailing),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// A title that wraps between words but never inside one. Beside the location
+/// picker's three actions, [Text] broke "Location" into "Locatio" and "n" on a
+/// common phone. When the longest word doesn't fit, the title shrinks until it
+/// does.
+class _WholeWordTitle extends StatelessWidget {
+  const _WholeWordTitle(this.title, {required this.style});
+
+  final String title;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(title, style: style);
+    // Measured as Text will draw it: over the inherited style, at the user's
+    // text size, and bold when the system asks for bold text.
+    var measured = DefaultTextStyle.of(context).style.merge(style);
+    if (MediaQuery.boldTextOf(context)) measured = measured.merge(const TextStyle(fontWeight: FontWeight.bold));
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: title, style: measured),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final longestWord = painter.minIntrinsicWidth.ceilToDouble();
+        painter.dispose();
+        if (longestWord <= constraints.maxWidth) return text;
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(width: longestWord, child: text),
+        );
+      },
     );
   }
 }
