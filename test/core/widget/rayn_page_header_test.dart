@@ -58,7 +58,7 @@ void main() {
 
   for (final width in [411.0, 360.0, 320.0]) {
     testWidgets('one word stays whole at ${width.toInt()} dp', (tester) async {
-      for (final title in ['Location', 'Notifications', 'Уведомления']) {
+      for (final title in ['Location', 'Notifications', 'Расположение']) {
         await pump(tester, title, width: width);
         expect(tester.takeException(), isNull);
         expect(lines(tester, title), 1, reason: title);

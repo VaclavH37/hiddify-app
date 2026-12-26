@@ -51,12 +51,12 @@
       "title": "Accueil"
     },
     "proxies": {
-      "title": "Proxys",
-      "sort": "Trier les proxys",
+      "title": "Emplacement",
+      "sort": "Trier les emplacements",
       "testDelay": "Tester le délai",
       "switchFailed": "Impossible de passer à cet emplacement. Réessayez.",
-      "empty": "Aucun proxy disponible",
-      "activeProxy": "Proxy actif",
+      "empty": "Aucun emplacement disponible",
+      "activeProxy": "Emplacement actuel",
       "selectLocation": "Choisir un emplacement",
       "tapToChoose": "Touchez pour choisir un emplacement",
       "snapshotEmpty": "Connectez-vous une fois pour charger les emplacements disponibles",

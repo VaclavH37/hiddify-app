@@ -51,12 +51,12 @@
       "title": "Beranda"
     },
     "proxies": {
-      "title": "Proxy",
-      "sort": "Urutkan proksi",
+      "title": "Lokasi",
+      "sort": "Urutkan lokasi",
       "testDelay": "Uji latensi",
       "switchFailed": "Tidak dapat beralih ke lokasi ini. Coba lagi.",
-      "empty": "Tidak ada proksi yang tersedia",
-      "activeProxy": "Proksi aktif",
+      "empty": "Tidak ada lokasi yang tersedia",
+      "activeProxy": "Lokasi saat ini",
       "selectLocation": "Pilih lokasi",
       "tapToChoose": "Ketuk untuk memilih lokasi",
       "snapshotEmpty": "Sambungkan sekali untuk memuat lokasi yang tersedia",

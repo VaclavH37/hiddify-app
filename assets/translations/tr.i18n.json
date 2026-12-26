@@ -51,12 +51,12 @@
       "title": "Ana Sayfa"
     },
     "proxies": {
-      "title": "Proxy'ler",
-      "sort": "Proxy'leri sırala",
+      "title": "Konum",
+      "sort": "Konumları sırala",
       "testDelay": "Gecikmeyi test et",
       "switchFailed": "Bu konuma geçilemedi. Tekrar deneyin.",
-      "empty": "Kullanılabilir proxy yok",
-      "activeProxy": "Aktif proxy",
+      "empty": "Kullanılabilir konum yok",
+      "activeProxy": "Geçerli konum",
       "selectLocation": "Konum seç",
       "tapToChoose": "Konum seçmek için dokunun",
       "snapshotEmpty": "Kullanılabilir konumları yüklemek için bir kez bağlanın",

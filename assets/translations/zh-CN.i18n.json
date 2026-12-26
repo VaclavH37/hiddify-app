@@ -51,12 +51,12 @@
       "title": "主页"
     },
     "proxies": {
-      "title": "代理",
-      "sort": "排序代理",
+      "title": "位置",
+      "sort": "位置排序",
       "testDelay": "测试延迟",
       "switchFailed": "无法切换到此位置，请重试。",
-      "empty": "无可用代理",
-      "activeProxy": "当前代理",
+      "empty": "无可用位置",
+      "activeProxy": "当前位置",
       "selectLocation": "选择位置",
       "tapToChoose": "点按以选择位置",
       "snapshotEmpty": "连接一次即可加载可用位置",

@@ -63,6 +63,17 @@ void main() {
         ];
         expect(broken, isEmpty);
       });
+
+      test('the location page speaks of locations, not proxies', () {
+        // English was reworded and the other ten were not: the page was still
+        // titled "Proxies" in every one of them until 1.6.8.
+        final proxy = RegExp('prox|proksi|прокси|代理|پروکسی|بروكسي', caseSensitive: false);
+        final stale = [
+          for (final entry in translated.entries)
+            if (entry.key.startsWith('pages.proxies.') && proxy.hasMatch(entry.value)) '${entry.key}: ${entry.value}',
+        ];
+        expect(stale, isEmpty);
+      });
     });
   }
 }
