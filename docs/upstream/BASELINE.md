@@ -8,8 +8,8 @@ right. It was 292.
 Re-measure and update whenever the baseline legitimately moves (a slice that adds
 tests, a deliberate lint fix). Never edit it to make a slice pass.
 
-**Measured:** 2026-09-05, re-measured after the analyzer clean-up
-**Commit:** analyzer clean-up (285 → 8)
+**Measured:** 2026-12-26, for 1.6.8
+**Commit:** the page-title fix, on `custom-main`
 
 ---
 
@@ -17,23 +17,22 @@ tests, a deliberate lint fix). Never edit it to make a slice pass.
 
 | Check | Command | Baseline |
 |---|---|---|
-| Analyzer | `flutter analyze` | **0 errors · 0 warnings · 8 infos** (8 issues) |
-| Tests | `flutter test` | **462 passing**, 0 failing |
+| Analyzer | `flutter analyze` | **0 errors · 0 warnings · 0 infos** |
+| Tests | `flutter test` | **1445 passing**, 0 failing |
 
-`flutter analyze` still **exits 1**, because it treats infos as fatal too. With
-warnings now at zero, `flutter analyze --no-fatal-infos` exits 0 — use that if
-you want to chain `&& flutter test`, which a plain `flutter analyze &&` has
-never actually reached.
+`flutter analyze` exits 0, so a plain `flutter analyze && flutter test` works.
+Any issue at all is new.
 
-**All 8 remaining infos are deliberate.** Three are Riverpod 3.0 deprecations
-(`parent`, `listenSelf`, `AutoDisposeRef`) that belong to a Riverpod migration
-rather than a lint sweep; two are the empty catches in
-`rayn_core_service.closeFront()`, which want logging rather than silencing (see
-the note in that file's vicinity and `app.dart`'s cert-churn comment); three
-are trivia. Anything above 8 is new.
+One test, "kRaynLinkKeyIsDev is true in the committed file", fails on a machine
+whose working copy holds the production `rayn://` key, as the release PC's does.
+That is the test doing its job, and a clean checkout passes it.
 
 ### History
 
+- **8 → 0 infos** on 2026-10-18 (`47fa28e3`), and 462 → 1445 tests between
+  September and 1.6.8. Neither was recorded here at the time. rayn-checks fails when the count
+  moves in either direction, so its analyzer step could not pass from then until
+  this correction.
 - **285 → 8 issues** in the analyzer clean-up. Two thirds of the old number was
   a single directory: 190 findings sat in `lib/hiddifycore/generated/**`, which
   is protoc output that CLAUDE.md forbids hand-editing, so
