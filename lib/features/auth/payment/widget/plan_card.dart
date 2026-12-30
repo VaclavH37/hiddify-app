@@ -84,6 +84,7 @@ class PlanCard extends StatelessWidget {
     required this.enabled,
     required this.onTap,
     this.footnote,
+    this.showTrial = true,
   });
 
   final Translations t;
@@ -95,11 +96,17 @@ class PlanCard extends StatelessWidget {
   /// Optional line rendered beneath the plan name (e.g. "Next renewal ~12 Aug").
   final String? footnote;
 
+  /// Whether an offer that starts with a free trial says so. Off on the
+  /// web→store transition: that screen explains that the current trial ends and
+  /// shows a renewal date a full period away, and a "Free trial" beside either
+  /// would contradict it.
+  final bool showTrial;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.rayn;
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final badge = offer.isTrial
+    final badge = showTrial && offer.isTrial
         ? t.auth.payment.freeTrial
         : (offer.basePlanId == 'annual' ? t.auth.payment.bestValue : null);
     final equiv = perMonthEquivalent(offer);

@@ -124,6 +124,15 @@ public class RaynBillingHandler: NSObject, FlutterPlugin, RaynBilling {
             var offers: [RaynOffer] = []
             for product in products {
                 guard let subscription = product.subscription else { continue }
+                // Whether THIS Apple Account would start with a free trial.
+                // Both halves matter: the plan has one, and Apple still gives
+                // it to this person (one per subscription group, ever). Asked
+                // of StoreKit rather than assumed, so the paywall can neither
+                // promise a trial nobody gets nor hide one that is there.
+                var leadsWithTrial = false
+                if subscription.introductoryOffer?.paymentMode == .freeTrial {
+                    leadsWithTrial = await subscription.isEligibleForIntroOffer
+                }
                 offers.append(
                     RaynOffer(
                         basePlanId: Self.basePlanId(of: product.id, group: productId),
@@ -136,11 +145,7 @@ public class RaynBillingHandler: NSObject, FlutterPlugin, RaynBilling {
                         priceAmountMicros: Self.micros(product.price),
                         priceCurrencyCode: Self.currencyCode(of: product),
                         billingPeriodIso: Self.iso8601(subscription.subscriptionPeriod),
-                        // No introductory offer is configured in App Store
-                        // Connect, so nothing here ever leads with a free phase.
-                        // Reporting a trial we cannot deliver would be a lie on
-                        // the paywall, so this stays false until one exists.
-                        isTrial: false
+                        isTrial: leadsWithTrial
                     )
                 )
             }

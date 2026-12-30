@@ -18,7 +18,7 @@ tests, a deliberate lint fix). Never edit it to make a slice pass.
 | Check | Command | Baseline |
 |---|---|---|
 | Analyzer | `flutter analyze` | **0 errors · 0 warnings · 0 infos** |
-| Tests | `flutter test` | **1458 passing**, 0 failing |
+| Tests | `flutter test` | **1480 passing**, 0 failing |
 
 `flutter analyze` exits 0, so a plain `flutter analyze && flutter test` works.
 Any issue at all is new.

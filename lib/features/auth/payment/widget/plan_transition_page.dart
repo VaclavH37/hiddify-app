@@ -171,6 +171,7 @@ class PlanTransitionPage extends HookConsumerWidget {
               enabled: cardsEnabled,
               onTap: () => notifier.buy(offer),
               footnote: _nextRenewalLabel(t, offer, remainingDays),
+              showTrial: false,
             ),
             const Gap(RaynSpacing.md),
           ],

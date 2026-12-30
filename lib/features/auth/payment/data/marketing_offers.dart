@@ -29,9 +29,9 @@ bool isMarketingOffer(RaynOffer offer) => offer.offerToken.startsWith(marketingO
 /// `isTrial: false` on all three, for two reasons. `reduceStoreOffers` keeps
 /// the trial when a base plan has both and `reduceUpgradeOffers` keeps the
 /// non-trial one, so a list with no trial in it survives either reducer
-/// unchanged and both purchase screens show the same cards. And no
-/// introductory offer is configured on either store, so a "Free trial" badge
-/// would promise something no purchase could deliver.
+/// unchanged and both purchase screens show the same cards. And whether a
+/// trial is on offer is the store's answer for one person, so a "Free trial"
+/// badge on a made-up plan would be a guess.
 ///
 /// The prices are written twice on purpose — once as display text, once as the
 /// amount `perMonthEquivalent` divides — because that is the shape the store

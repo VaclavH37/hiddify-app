@@ -219,6 +219,19 @@ void main() {
     });
   });
 
+  test('the iPhone plan screen gets its free trial from StoreKit', () {
+    // It was hard-coded to "no trial" from before App Store Connect had one, so
+    // iPhone users met the trial only on Apple's own sheet. Eligibility is part
+    // of it: someone who already had the trial must not be offered it again.
+    final billing = _withoutLineComments(
+      File('ios/Runner/Billing/RaynBillingHandler.swift').readAsStringSync().replaceAll('\r\n', '\n'),
+      '//',
+    );
+    expect(billing, contains('subscription.introductoryOffer?.paymentMode == .freeTrial'));
+    expect(billing, contains('await subscription.isEligibleForIntroOffer'));
+    expect(billing, isNot(contains('isTrial: false')));
+  });
+
   group('the iOS app adopts the UIScene lifecycle', () {
     // iOS 27 refuses to launch an app built with the iOS 27 SDK that still uses
     // the app-delegate lifecycle: UIKit stops it during launch (EXC_BREAKPOINT in
