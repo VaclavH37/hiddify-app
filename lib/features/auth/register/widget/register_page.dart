@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -13,7 +12,7 @@ import 'package:hiddify/features/auth/register/model/register_validators.dart';
 import 'package:hiddify/features/auth/register/notifier/register_notifier.dart';
 import 'package:hiddify/features/auth/widget/auth_layout.dart';
 import 'package:hiddify/features/auth/widget/auth_unreachable_help.dart';
-import 'package:hiddify/features/referral/data/referral_api.dart';
+import 'package:hiddify/features/referral/widget/invite_code_formatter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// In-app account creation. Mirrors the login page. On success it advances to
@@ -129,7 +128,7 @@ class RegisterPage extends HookConsumerWidget {
           autocorrect: false,
           enableSuggestions: false,
           textCapitalization: TextCapitalization.characters,
-          inputFormatters: [LengthLimitingTextInputFormatter(ReferralApi.maxCodeLength)],
+          inputFormatters: inviteCodeFormatters,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => submit(),
           decoration: InputDecoration(
