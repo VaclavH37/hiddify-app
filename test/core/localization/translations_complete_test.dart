@@ -41,6 +41,17 @@ void main() {
     expect(locales, isNotEmpty);
   });
 
+  test('entering an invite code never assumes it came from a friend', () {
+    // Partners share codes too, and they go in the same field.
+    final friend = RegExp(r'friend|amig|\bami\b|teman|arkadaş|друг|друз|好友|朋友|دوست|صديق', caseSensitive: false);
+    final stale = [
+      for (final locale in ['en', ...locales])
+        for (final key in ['auth.register.inviteCodeHint', 'referral.entry.hint', 'referral.entry.applied'])
+          if (friend.hasMatch(load(locale)[key]!)) '$locale $key: ${load(locale)[key]}',
+    ];
+    expect(stale, isEmpty);
+  });
+
   for (final locale in locales) {
     group(locale, () {
       final translated = load(locale);

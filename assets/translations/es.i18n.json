@@ -387,7 +387,7 @@
       "verifyFailed": "No se pudo verificar la app. Inténtalo de nuevo.",
       "generic": "Algo salió mal. Inténtalo de nuevo más tarde.",
       "inviteCodeLabel": "Código de invitación (opcional)",
-      "inviteCodeHint": "De un amigo que usa Rayn VPN"
+      "inviteCodeHint": "Si alguien te dio un código, introdúcelo aquí"
     },
     "verifyEmail": {
       "title": "Verifica tu correo",
@@ -503,10 +503,10 @@
     "entry": {
       "link": "¿Tienes un código de invitación?",
       "title": "Introduce un código de invitación",
-      "hint": "Si un amigo te invitó, introduce su código antes de suscribirte.",
+      "hint": "Si tienes un código de invitación, introdúcelo antes de suscribirte.",
       "fieldLabel": "Código de invitación",
       "apply": "Aplicar",
-      "applied": "Gracias. Tu amigo recibirá su recompensa cuando te suscribas.",
+      "applied": "Gracias. Hemos añadido tu código de invitación.",
       "invalid": "Ese código no se puede usar.",
       "own": "No puedes usar tu propio código.",
       "notEligible": "Esta cuenta no puede usar un código de invitación.",

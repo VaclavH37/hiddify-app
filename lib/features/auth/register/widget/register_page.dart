@@ -117,7 +117,7 @@ class RegisterPage extends HookConsumerWidget {
           ),
         ),
         const Gap(RaynSpacing.md),
-        // A friend's invite code (referral handover §6.1). Optional, never
+        // A friend's or partner's code (referral handover §6.1). Optional, never
         // checked here and never answered: a code that does not count fails
         // nothing, and the form must not reveal whether a code exists. Pasting
         // is the user's own action; the clipboard is never read for them.
@@ -134,6 +134,9 @@ class RegisterPage extends HookConsumerWidget {
           decoration: InputDecoration(
             labelText: t.auth.register.inviteCodeLabel,
             helperText: t.auth.register.inviteCodeHint,
+            // One line is all a helper gets unless told otherwise, and several
+            // languages need more on a narrow phone or with enlarged text.
+            helperMaxLines: 3,
             prefixIcon: const Icon(Icons.card_giftcard_rounded),
           ),
         ),

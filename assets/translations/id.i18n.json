@@ -387,7 +387,7 @@
       "verifyFailed": "Tidak dapat memverifikasi aplikasi. Coba lagi.",
       "generic": "Terjadi kesalahan. Coba lagi nanti.",
       "inviteCodeLabel": "Kode undangan (opsional)",
-      "inviteCodeHint": "Dari teman yang menggunakan Rayn VPN"
+      "inviteCodeHint": "Jika seseorang memberi Anda kode, masukkan di sini"
     },
     "verifyEmail": {
       "title": "Verifikasi email Anda",
@@ -503,10 +503,10 @@
     "entry": {
       "link": "Punya kode undangan?",
       "title": "Masukkan kode undangan",
-      "hint": "Jika teman mengundang Anda, masukkan kodenya sebelum Anda berlangganan.",
+      "hint": "Jika Anda punya kode undangan, masukkan sebelum Anda berlangganan.",
       "fieldLabel": "Kode undangan",
       "apply": "Terapkan",
-      "applied": "Terima kasih, teman Anda akan mendapat hadiah saat Anda berlangganan.",
+      "applied": "Terima kasih, kode undangan Anda telah ditambahkan.",
       "invalid": "Kode itu tidak dapat digunakan.",
       "own": "Anda tidak dapat menggunakan kode Anda sendiri.",
       "notEligible": "Akun ini tidak dapat menggunakan kode undangan.",

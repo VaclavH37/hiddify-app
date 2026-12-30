@@ -387,7 +387,7 @@
       "verifyFailed": "无法验证应用，请重试。",
       "generic": "出了点问题，请稍后再试。",
       "inviteCodeLabel": "邀请码（选填）",
-      "inviteCodeHint": "来自使用 Rayn VPN 的好友"
+      "inviteCodeHint": "如果有人给了您邀请码，请在此输入"
     },
     "verifyEmail": {
       "title": "验证您的电子邮件",
@@ -503,10 +503,10 @@
     "entry": {
       "link": "有邀请码吗？",
       "title": "输入邀请码",
-      "hint": "如果有好友邀请了您，请在订阅前输入其邀请码。",
+      "hint": "如果您有邀请码，请在订阅前输入。",
       "fieldLabel": "邀请码",
       "apply": "使用",
-      "applied": "谢谢！您订阅后，您的好友将获得奖励。",
+      "applied": "谢谢！您的邀请码已添加。",
       "invalid": "该邀请码无法使用。",
       "own": "您不能使用自己的邀请码。",
       "notEligible": "此账户无法使用邀请码。",

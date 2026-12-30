@@ -46,7 +46,8 @@ class InviteCodeEntryButton extends ConsumerWidget {
 }
 
 /// The code field and its answer. Every answer is the backend's, worded as
-/// §6.2 suggests; nothing here checks a code or hints at whether one exists.
+/// §6.2 suggests except for "applied": the code may be a partner's, so it names
+/// no friend. Nothing here checks a code or hints at whether one exists.
 class InviteCodeEntrySheet extends HookConsumerWidget {
   const InviteCodeEntrySheet({super.key});
 
